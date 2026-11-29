@@ -27,40 +27,6 @@ fi
 _GV=$(_pick cpufreq vorpal /sys/devices/system/cpu/cpufreq/policy0/scaling_available_governors)
 echo "$_GV" > /sys/devices/system/cpu/cpufreq/policy0/scaling_governor 2>/dev/null
 echo "$_GV" > /sys/devices/system/cpu/cpufreq/policy4/scaling_governor 2>/dev/null
-# PowerSuspend + Big core hotplug — brightness-triggered via inotifywait
-# close_write fires once per write cycle (after each dimming step)
-# State guard prevents redundant writes on multi-step brightness transitions
-BRIGHTNESS_NODE="/sys/class/backlight/panel0-backlight/brightness"
-POWERSUSPEND_STATE="/sys/kernel/power_suspend/power_suspend_state"
-POWERSUSPEND_MODE="/sys/kernel/power_suspend/power_suspend_mode"
-INOTIFY="${MODDIR}/tools/inotifywait"
-
-_screen_off() {
-  echo 1 > "$POWERSUSPEND_STATE" 2>/dev/null
-}
-
-_screen_on() {
-  echo 0 > "$POWERSUSPEND_STATE" 2>/dev/null
-}
-
-if [ -f "$BRIGHTNESS_NODE" ] && [ -f "$POWERSUSPEND_STATE" ]; then
-  echo 1 > "$POWERSUSPEND_MODE"
-
-  # Set initial state on boot
-  _PREV=""
-  _VAL=$(cat "$BRIGHTNESS_NODE" 2>/dev/null)
-  if [ "$_VAL" = "0" ]; then
-    _screen_off; _PREV="off"
-  else
-    _screen_on; _PREV="on"
-  fi
-
-  "$INOTIFY" -m -e close_write "$BRIGHTNESS_NODE" 2>/dev/null | \
-  while read -r _ _ _; do
-    _VAL=$(cat "$BRIGHTNESS_NODE" 2>/dev/null)
-    [ "$_VAL" = "0" ] && _CUR="off" || _CUR="on"
-    [ "$_CUR" = "$_PREV" ] && continue
-    _PREV="$_CUR"
-    [ "$_CUR" = "off" ] && _screen_off || _screen_on
-  done &
-fi
+# PowerSuspend screen on/off is handled in-kernel since r155
+# (screen_state_notifier -> powersuspend panel hook). No userspace
+# watcher needed anymore; kernel handles brightness 0-crossing.

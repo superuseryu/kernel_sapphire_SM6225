@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# clone-source.sh -- clone kernel source
+# clone-source.sh -- clone OSS kernel source
 # env: SOURCE_TYPE, KERNEL_SRC (output dir)
 set -e
 
@@ -9,35 +9,21 @@ set -e
 mkdir -p "$KERNEL_SRC"
 
 case "$SOURCE_TYPE" in
-
-  gki)
-    GKI_REPO="https://android.googlesource.com/kernel/common"
-    GKI_BRANCH="android13-5.15-lts"
-    echo "[GKI] Cloning $GKI_BRANCH ..."
-    for attempt in 1 2 3; do
-      git clone --recursive --branch "$GKI_BRANCH" "$GKI_REPO" "$KERNEL_SRC" --depth=1 && break
-      echo "[WARN] Attempt $attempt failed, retrying in 30s..."
-      rm -rf "$KERNEL_SRC" && mkdir -p "$KERNEL_SRC"
-      sleep 30
-    done
-    [ -d "$KERNEL_SRC/.git" ] || { echo "[ERROR] GKI clone failed after 3 attempts"; exit 1; }
-    ;;
-
-  seiran)
+  oss)
     SEIRAN_REPO="${SEIRAN_REPO:-https://github.com/superuseryu/kernel_xiaomi_sm6225}"
     SEIRAN_BRANCH="${SEIRAN_BRANCH:-seiran}"
-    echo "[SEIRAN] Cloning $SEIRAN_REPO@$SEIRAN_BRANCH ..."
+    echo "[OSS] Cloning $SEIRAN_REPO@$SEIRAN_BRANCH ..."
     for attempt in 1 2 3; do
       git clone --recursive --branch "$SEIRAN_BRANCH" "$SEIRAN_REPO" "$KERNEL_SRC" --depth=1 && break
       echo "[WARN] Attempt $attempt failed, retrying in 30s..."
       rm -rf "$KERNEL_SRC" && mkdir -p "$KERNEL_SRC"
       sleep 30
     done
-    [ -d "$KERNEL_SRC/.git" ] || { echo "[ERROR] seiran clone failed after 3 attempts"; exit 1; }
+    [ -d "$KERNEL_SRC/.git" ] || { echo "[ERROR] OSS clone failed after 3 attempts"; exit 1; }
     ;;
 
   *)
-    echo "[ERROR] Unknown SOURCE_TYPE: $SOURCE_TYPE (valid: gki, seiran)"
+    echo "[ERROR] Unknown SOURCE_TYPE: $SOURCE_TYPE (valid: oss)"
     exit 1
     ;;
 esac

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# build.sh — GKI kernel build
+# build.sh — OSS kernel build
 # env: SOURCE_TYPE, KSU_TYPE, DEFCONFIG, VARIANT, KERNEL_SRC, WORK_DIR, CLANG_DIR
 set -e
 
@@ -51,7 +51,7 @@ MAKE_FLAGS=(
   KCFLAGS="-pipe -fno-strict-aliasing -fno-common -Wno-error -Wno-unknown-warning-option -Wno-array-bounds -Wno-stringop-overflow -Wno-mismatched-function-types -Wno-unused-variable -Wno-misleading-indentation -Wno-incompatible-function-pointer-types -mllvm -polly -mllvm -polly-ast-use-context -mllvm -polly-invariant-load-hoisting -mllvm -polly-run-inliner -mllvm -polly-vectorizer=stripmine -mllvm -polly-loopfusion-greedy=1 -mllvm -polly-reschedule=1 -mllvm -polly-postopts=1 -mllvm -polly-run-dce"
   LLVM_PARALLEL_LINK_JOBS=2
 )
-[[ "$SOURCE_TYPE" == "gki" || "$SOURCE_TYPE" == "seiran" ]] && MAKE_FLAGS+=(BRANCH=android13-5.15-lts KMI_GENERATION=8)
+[[ "$SOURCE_TYPE" == "oss" ]] && MAKE_FLAGS+=(BRANCH=android13-5.15-lts KMI_GENERATION=8)
 MAKE_FLAGS+=(LOCALVERSION="")
 
 set -o pipefail
@@ -93,6 +93,9 @@ PY
 echo "[${SOURCE_TYPE^^}] Building defconfig: $DEFCONFIG"
 make "${MAKE_FLAGS[@]}" "$DEFCONFIG"
 
+./scripts/config --file "${OUT_DIR}/dist/.config" \
+  --set-str LOCALVERSION "-android16-6-r${GITHUB_RUN_NUMBER}-${GITHUB_SHA:0:8}"
+if [ "$SOURCE_TYPE" != "oss" ]; then
 echo "[${SOURCE_TYPE^^}] Switching to ThinLTO..."
 ./scripts/config --file "${OUT_DIR}/dist/.config" \
   -e LTO_CLANG \
@@ -100,8 +103,6 @@ echo "[${SOURCE_TYPE^^}] Switching to ThinLTO..."
   -e LTO_CLANG_THIN \
   -d LTO_CLANG_FULL \
   -e THINLTO
-./scripts/config --file "${OUT_DIR}/dist/.config" \
-  --set-str LOCALVERSION "-android16-6-r${GITHUB_RUN_NUMBER}-${GITHUB_SHA:0:8}"
 echo "[${SOURCE_TYPE^^}] Forcing mq-deadline and stripping BFQ..."
 ./scripts/config --file "${OUT_DIR}/dist/.config" \
   -e MQ_IOSCHED_DEADLINE \
@@ -137,6 +138,7 @@ echo "[${SOURCE_TYPE^^}] Forcing Net Scheduler to FQ..."
   -e NET_SCH_DEFAULT \
   -e DEFAULT_FQ \
   --set-str DEFAULT_NET_SCH "fq"
+fi
 make "${MAKE_FLAGS[@]}" olddefconfig
 make "${MAKE_FLAGS[@]}" prepare
 

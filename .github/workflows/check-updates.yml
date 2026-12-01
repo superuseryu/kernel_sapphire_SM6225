@@ -23,7 +23,6 @@ jobs:
       ksun_commit:   ${{ steps.versions.outputs.ksun_commit }}
       sksu_commit:   ${{ steps.versions.outputs.sksu_commit }}
       susfs_commit:  ${{ steps.versions.outputs.susfs_commit }}
-      gki_sub:       ${{ steps.versions.outputs.gki_sub }}
       ksun_changed:  ${{ steps.versions.outputs.ksun_changed }}
       sksu_changed:  ${{ steps.versions.outputs.sksu_changed }}
       susfs_changed: ${{ steps.versions.outputs.susfs_changed }}
@@ -39,9 +38,9 @@ jobs:
         id: versions
         run: bash scripts/check-sources.sh
 
-  # Build-gate: only runs when its commit actually moved. Uses GKI-KSU-Next/GKI-SukiSU-Ultra
-  # as the cheapest representative variant — goal is "does this candidate
-  # compile", not a full 6-way matrix. build_type: stable so testing/ patches
+  # Build-gate: only runs when its commit actually moved. Uses OSS-KSU-Next/OSS-SukiSU-Ultra
+  # as representative variants — goal is "does this candidate compile".
+  # build_type: stable so testing patches
   # don't add noise to the signal.
   verify-ksun:
     name: "Verify KSU-Next candidate"
@@ -50,7 +49,7 @@ jobs:
     uses: ./.github/workflows/build-kernel.yml
     with:
       variant_name:  "Verify-KSU-Next"
-      source_type:   gki
+      source_type:   oss
       ksu_type:      ksun
       zip_prefix:    VERIFY_KSU-Next
       artifact_name: verify-ksun
@@ -67,7 +66,7 @@ jobs:
     uses: ./.github/workflows/build-kernel.yml
     with:
       variant_name:  "Verify-SukiSU-Ultra"
-      source_type:   gki
+      source_type:   oss
       ksu_type:      sksu
       zip_prefix:    VERIFY_SukiSU-Ultra
       artifact_name: verify-sksu
@@ -98,7 +97,6 @@ jobs:
           NEW_KSUN_COMMIT: ${{ needs.check.outputs.ksun_commit }}
           NEW_SKSU_COMMIT: ${{ needs.check.outputs.sksu_commit }}
           NEW_SUSFS_COMMIT: ${{ needs.check.outputs.susfs_commit }}
-          NEW_GKI:         ${{ needs.check.outputs.gki_sub }}
           KSUN_GATE:       ${{ needs.verify-ksun.result }}
           SKSU_GATE:       ${{ needs.verify-sksu.result }}
         run: |
@@ -131,12 +129,11 @@ jobs:
             HELD_BACK+=("SukiSU-Ultra: verify build failed, kept ${OLD_SKSU_COMMIT}")
           fi
 
-          # SUSFS and GKI stay ungated - take the freshly-detected values.
+          # SUSFS stays ungated - take the freshly-detected value.
           FINAL_SUSFS_COMMIT="$NEW_SUSFS_COMMIT"
           FINAL_SUSFS_TAG="$NEW_SUSFS_TAG"
 
           jq -n \
-            --arg gki   "$NEW_GKI" \
             --arg ksun_tag "$FINAL_KSUN_TAG" \
             --arg ksun_commit "$FINAL_KSUN_COMMIT" \
             --arg sksu_tag "$FINAL_SKSU_TAG" \
@@ -144,7 +141,6 @@ jobs:
             --arg susfs_tag "$FINAL_SUSFS_TAG" \
             --arg susfs_commit "$FINAL_SUSFS_COMMIT" \
             '{
-              gki_sublevel: $gki,
               ksun_tag:     $ksun_tag,
               ksun_commit:  $ksun_commit,
               sksu_tag:     $sksu_tag,
@@ -191,7 +187,6 @@ jobs:
           CHECK_KSUN_TAG:  ${{ needs.check.outputs.ksun_tag }}
           CHECK_SKSU_TAG:  ${{ needs.check.outputs.sksu_tag }}
           CHECK_SUSFS_TAG: ${{ needs.check.outputs.susfs_tag }}
-          CHECK_GKI_SUB:   ${{ needs.check.outputs.gki_sub }}
           UPDATE_DETAIL:   ${{ needs.check.outputs.update_detail }}
           CHECK_FAILED:    ${{ needs.check.outputs.check_failed }}
           HELD_BACK:       ${{ needs.apply-pins.outputs.held_back }}

@@ -19,10 +19,7 @@ _raw=$([ -f "$VERSION_FILE" ] && tr -d '[:space:]' < "$VERSION_FILE" || echo "5.
 KERNEL_VERSION=$(echo "$_raw" | grep -oP '^\d+\.\d+\.\d+' || echo "$_raw")
 
 # Derive labels from env
-case "${SOURCE_TYPE}" in
-  gki) SRC_LABEL="GKI" ;;
-  *)   SRC_LABEL="${SOURCE_TYPE^^}" ;;
-esac
+SRC_LABEL="${SOURCE_TYPE^^}"
 
 case "${KSU_TYPE}" in
   ksun) KSU_LABEL="KSU-Next" ;;
@@ -36,9 +33,9 @@ ZIP_NAME="AK3-${SRC_LABEL}-${KSU_LABEL}-${KERNEL_VERSION}-$(date +'%Y-%m')${SUFF
 
 # Named image used by AIO pack-release.sh when extracting
 case "$KSU_TYPE" in
-  ksun) IMAGE_NAME="Image.gki.ksu"  ;;
-  sksu) IMAGE_NAME="Image.gki.sksu" ;;
-  none) IMAGE_NAME="Image.gki.noksu";;
+  ksun) IMAGE_NAME="Image.oss.ksu"  ;;
+  sksu) IMAGE_NAME="Image.oss.sksu" ;;
+  none) IMAGE_NAME="Image.oss.noksu";;
   *)    IMAGE_NAME="Image"          ;;
 esac
 

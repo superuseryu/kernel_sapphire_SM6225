@@ -555,11 +555,11 @@ def prepare_runtime(ws, key, args, repo, n, inputs):
         "GIT_CONFIG_KEY_0": "safe.directory", "GIT_CONFIG_VALUE_0": "*",
     }
     # --kernel-src: make clone-source.sh clone from the local repo instead of the network
-    if args.kernel_src and inputs.get("source_type") == "gki":
+    if args.kernel_src and inputs.get("source_type") == "oss":
         rt.base.update({
             "GIT_CONFIG_COUNT": "2",
             "GIT_CONFIG_KEY_1": f"url.file://{args.kernel_src}.insteadOf",
-            "GIT_CONFIG_VALUE_1": "https://android.googlesource.com/kernel/common",
+            "GIT_CONFIG_VALUE_1": "https://github.com/superuseryu/kernel_xiaomi_sm6225",
         })
     # sudo stand-in (root in docker has no sudo; --no-apt skips apt entirely)
     real = shutil.which("sudo") or ""

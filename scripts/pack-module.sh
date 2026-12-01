@@ -4,7 +4,7 @@
 # so the full seiran_core feature set reaches the device
 # (CONFIG_ZRAM=m means it never ships via the Image-only AnyKernel3 zip).
 #
-# env: SOURCE_TYPE (e.g. gki-ksun), WORK_DIR, TEMPLATE_DIR (defaults to
+# env: SOURCE_TYPE (e.g. oss-ksun), WORK_DIR, TEMPLATE_DIR (defaults to
 # scripts/module_template relative to this script), OUT_ZIP (optional)
 set -e
 

@@ -72,27 +72,9 @@ SUSFS_COMMIT=$(_commit_sha \
   "https://gitlab.com/api/v4/projects/simonpunk%2Fsusfs4ksu/repository/commits/gki-android13-5.15" ".id")
 echo "SUSFS HEAD        : $SUSFS_COMMIT"
 
-GKI_TMP=$(mktemp -d)
-git clone --filter=blob:none --sparse --depth=1 \
-  https://android.googlesource.com/kernel/common \
-  -b android13-5.15-lts "$GKI_TMP" >/dev/null 2>&1 && \
-git -C "$GKI_TMP" sparse-checkout set --cone >/dev/null 2>&1 && \
-git -C "$GKI_TMP" checkout HEAD -- Makefile >/dev/null 2>&1 || true
-GKI_SUB=$(awk -F' *= *' \
-  '/^VERSION /    {v=$2}
-   /^PATCHLEVEL / {p=$2}
-   /^SUBLEVEL /   {s=$2}
-   END { if(v && p && s) print "v"v"."p"."s; else print "unknown" }' \
-  "$GKI_TMP/Makefile" 2>/dev/null || echo "unknown")
-GKI_SUB="${GKI_SUB:-unknown}"
-rm -rf "$GKI_TMP"
-echo "GKI 5.15     : $GKI_SUB"
-
-
 echo ""
 echo "=== Comparing against source-pins.json ==="
 
-PIN_GKI=$(_pin "gki_sublevel")
 PIN_KSUN=$(_pin "ksun_tag")
 PIN_SKSU=$(_pin "sksu_tag")
 PIN_SUSFS=$(_pin "susfs_tag")
@@ -111,13 +93,6 @@ FAILED=()
 # above). That is a signal this run could not reach upstream, not a real value.
 # Keep the last known-good pin on failure and report it separately instead of
 # treating it as an update.
-if [ "$GKI_SUB" = "unknown" ]; then
-  FAILED+=("GKI"); GKI_SUB="$PIN_GKI"
-elif [ "$GKI_SUB" != "$PIN_GKI" ]; then
-  UPDATES+=("GKI: ${PIN_GKI} -> ${GKI_SUB}")
-fi
-
-
 KSUN_CHANGED="false"
 SKSU_CHANGED="false"
 SUSFS_CHANGED="false"
@@ -181,7 +156,6 @@ fi
   echo "ksun_commit=$KSUN_COMMIT"
   echo "sksu_commit=$SKSU_COMMIT"
   echo "susfs_commit=$SUSFS_COMMIT"
-  echo "gki_sub=$GKI_SUB"
   echo "has_update=$HAS_UPDATE"
   echo "ksun_changed=$KSUN_CHANGED"
   echo "sksu_changed=$SKSU_CHANGED"

@@ -9,10 +9,9 @@ on:
       source_type:
         description: "Kernel source type"
         type: choice
-        default: "gki"
+        default: "oss"
         options:
-          - gki
-          - seiran
+          - oss
       seiran_branch:
         description: "seiran kernel branch (seiran source only)"
         type: string
@@ -58,10 +57,8 @@ jobs:
           src = os.environ["SOURCE_TYPE"]
           ksu = os.environ["KSU_VARIANTS"]
           all_variants = [
-              {"name": "GKI-KSU-Next",        "source": "gki",    "ksu": "ksun", "artifact": "staging-ksun"},
-              {"name": "GKI-SukiSU-Ultra",    "source": "gki",    "ksu": "sksu", "artifact": "staging-sksu"},
-              {"name": "Seiran-KSU-Next",     "source": "seiran", "ksu": "ksun", "artifact": "seiran-ksun"},
-              {"name": "Seiran-SukiSU-Ultra", "source": "seiran", "ksu": "sksu", "artifact": "seiran-sksu"},
+              {"name": "OSS-KSU-Next",     "source": "oss", "ksu": "ksun", "artifact": "staging-ksun"},
+              {"name": "OSS-SukiSU-Ultra", "source": "oss", "ksu": "sksu", "artifact": "staging-sksu"},
           ]
           chosen = [v for v in all_variants if v["source"] == src]
           if ksu != "both":
@@ -83,7 +80,7 @@ jobs:
       variant_name:  ${{ matrix.variant.name }}
       source_type:   ${{ matrix.variant.source }}
       ksu_type:      ${{ matrix.variant.ksu }}
-      zip_prefix:    ${{ matrix.variant.source == 'seiran' && 'seiran' || 'Staging' }}
+      zip_prefix:    OSS
       artifact_name: ${{ matrix.variant.artifact }}
       defconfig:     "gki_defconfig"
       build_type:    "testing"

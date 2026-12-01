@@ -4,7 +4,7 @@ on:
   workflow_call:
     inputs:
       variant_name:  { type: string, required: true }
-      source_type:   { type: string, required: true }   # gki | gki-compat
+      source_type:   { type: string, required: true }   # oss
       ksu_type:      { type: string, required: true }   # ksun | sksu | none
       zip_prefix:    { type: string, required: true }
       artifact_name: { type: string, required: true }
@@ -18,7 +18,7 @@ on:
       sukisu_branch: { type: string, required: false, default: "builtin" }
       sukisu_ref: { type: string, required: false, default: "" }
       susfs_commit_pin: { type: string, required: false, default: "" }  # verify-gate only
-      seiran_branch:   { type: string, required: false, default: "seiran" }  # seiran source_type only
+       seiran_branch:   { type: string, required: false, default: "seiran" }  # upstream OSS kernel branch
 
 env:
   OUT_DIR: "out"
@@ -96,7 +96,7 @@ jobs:
         run: |
           curl -LSs "https://raw.githubusercontent.com/maxsteeel/nomount/refs/heads/dev/kernel/setup.sh" \
             | bash -s dev
-          if [ "${{ inputs.source_type }}" = "seiran" ]; then
+          if [ "${{ inputs.source_type }}" = "oss" ]; then
             echo 'aW1wb3J0IHJlCnBhdGggPSAnTm9Nb3VudC9rZXJuZWwvc3JjL25vbW91bnQuaCcKd2l0aCBvcGVuKHBhdGgpIGFzIGY6CiAgICBjb250ZW50ID0gZi5yZWFkKCkKcGluID0gJyNpZmRlZiBMSU5VWF9WRVJTSU9OX0NPREVcbiN1bmRlZiBMSU5VWF9WRVJTSU9OX0NPREVcbiNkZWZpbmUgTElOVVhfVkVSU0lPTl9DT0RFIEtFUk5FTF9WRVJTSU9OKDUsIDE1LCAyMjYpXG4jZW5kaWZcbicKY29udGVudCA9IGNvbnRlbnQucmVwbGFjZSgnI2luY2x1ZGUgPGxpbnV4L3ZlcnNpb24uaD4nLCAnI2luY2x1ZGUgPGxpbnV4L3ZlcnNpb24uaD5cbicgKyBwaW4sIDEpCndpdGggb3BlbihwYXRoLCAndycpIGFzIGY6CiAgICBmLndyaXRlKGNvbnRlbnQpCnByaW50KCdQaW5uZWQgTElOVVhfVkVSU0lPTl9DT0RFIHRvIDUuMTUuMjI2JykK' | base64 -d | python3
           else
             echo 'aW1wb3J0IHJlCnBhdGggPSAnTm9Nb3VudC9rZXJuZWwvc3JjL25vbW91bnQuaCcKd2l0aCBvcGVuKHBhdGgpIGFzIGY6CiAgICBjb250ZW50ID0gZi5yZWFkKCkKcGluID0gJyNpZmRlZiBMSU5VWF9WRVJTSU9OX0NPREVcbiN1bmRlZiBMSU5VWF9WRVJTSU9OX0NPREVcbiNkZWZpbmUgTElOVVhfVkVSU0lPTl9DT0RFIEtFUk5FTF9WRVJTSU9OKDUsIDE1LCAyMjApXG4jZW5kaWZcbicKY29udGVudCA9IGNvbnRlbnQucmVwbGFjZSgnI2luY2x1ZGUgPGxpbnV4L3ZlcnNpb24uaD4nLCAnI2luY2x1ZGUgPGxpbnV4L3ZlcnNpb24uaD5cbicgKyBwaW4sIDEpCndpdGggb3BlbihwYXRoLCAndycpIGFzIGY6CiAgICBmLndyaXRlKGNvbnRlbnQpCnByaW50KCdQaW5uZWQgTElOVVhfVkVSU0lPTl9DT0RFIHRvIDUuMTUuMjIwJykK' | base64 -d | python3
@@ -132,7 +132,6 @@ jobs:
           susfs_commit_pin: ${{ inputs.susfs_commit_pin }}
 
       - name: "Droidspaces"
-        if: inputs.source_type != 'kernel-org'
         working-directory: ${{ env.KERNEL_SRC }}
         run: |
           bash ${{ github.workspace }}/scripts/droidspaces.sh \

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# setup-toolchain.sh — Neutron Clang for GKI
+# setup-toolchain.sh — Neutron Clang for OSS kernel
 # env: WORK_DIR, KERNEL_SRC, SOURCE_TYPE
 set -e
 
@@ -7,7 +7,7 @@ set -e
 : "${KERNEL_SRC:?}"
 : "${SOURCE_TYPE:?}"
 
-if [[ "$SOURCE_TYPE" == gki* || "$SOURCE_TYPE" == "seiran" ]]; then
+if [[ "$SOURCE_TYPE" == "oss" ]]; then
   CLANG_VER="06092026"
   CLANG_URL="https://github.com/Neutron-Toolchains/clang-build-catalogue/releases/download/${CLANG_VER}/neutron-clang-${CLANG_VER}.tar.zst"
 else

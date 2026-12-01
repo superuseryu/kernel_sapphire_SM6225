@@ -13,7 +13,7 @@ mkdir -p ./release_zips
 
 if [ "$ZIP_MODE" = "aio" ] || [ "$ZIP_MODE" = "both" ]; then
   [ "$BUILD_TYPE" = "testing" ] && SUFFIX="-testing" || SUFFIX=""
-  # AIO bundles all GKI variants — use major.minor only, not per-source sublevel
+  # AIO bundles all OSS KSU variants.
   _series=$(echo "${KERNEL_VERSION:-5.15.x}" | grep -oP '^\d+\.\d+' || echo "5.15")
   AIO_NAME="AK3-ALL-${_series}-$(date +'%Y-%m')${SUFFIX}.zip"
 
@@ -26,12 +26,12 @@ if [ "$ZIP_MODE" = "aio" ] || [ "$ZIP_MODE" = "both" ]; then
     [ -f "$ARTIFACT_ZIP" ] || continue
 
     # Derive named image from artifact dir name
-    # artifact dirs: gki-ksun, gki-sksu, gki-nksu
+    # artifact dirs: oss-ksun, oss-sksu, oss-nksu
     DIR_NAME=$(basename "$ARTIFACT_DIR")
     case "$DIR_NAME" in
-      gki-ksun)  IMG_NAME="Image.gki.ksu"   ;;
-      gki-sksu)  IMG_NAME="Image.gki.sksu"  ;;
-      gki-nksu) IMG_NAME="Image.gki.noksu" ;;
+      oss-ksun)  IMG_NAME="Image.oss.ksu"   ;;
+      oss-sksu)  IMG_NAME="Image.oss.sksu"  ;;
+      oss-nksu) IMG_NAME="Image.oss.noksu" ;;
       *)         IMG_NAME="Image.$(echo "$DIR_NAME" | tr -d '-')" ;;
     esac
 
@@ -42,7 +42,7 @@ if [ "$ZIP_MODE" = "aio" ] || [ "$ZIP_MODE" = "both" ]; then
   done
 
   echo "[AIO] Images collected:"
-  ls -lh ak3_aio/Image.gki.* 2>/dev/null || { echo "[ERROR] No named images found"; exit 1; }
+  ls -lh ak3_aio/Image.oss.* 2>/dev/null || { echo "[ERROR] No named images found"; exit 1; }
 
   cd ak3_aio
   bash "${GITHUB_WORKSPACE}/scripts/signing/ci-sign.sh" "$PWD"

@@ -78,10 +78,10 @@ confirm() {
 }
 
 # validators
-GKI_BRANCH="$(sed -n 's/^ *GKI_BRANCH="\(.*\)"/\1/p' "$REPO/scripts/clone-source.sh" 2>/dev/null | head -1)"
+SOURCE_BRANCH="$(sed -n 's/^ *SEIRAN_BRANCH="${SEIRAN_BRANCH:-\(.*\)}"/\1/p' "$REPO/scripts/clone-source.sh" 2>/dev/null | head -1)"
 valid_ksrc() {
   [[ -d "$1/.git" && -f "$1/Makefile" && -d "$1/arch/arm64" ]] || return 1
-  [[ -z $GKI_BRANCH ]] || git -C "$1" rev-parse -q --verify "refs/heads/$GKI_BRANCH" >/dev/null 2>&1
+  [[ -z $SOURCE_BRANCH ]] || git -C "$1" rev-parse -q --verify "refs/heads/$SOURCE_BRANCH" >/dev/null 2>&1
 }
 valid_clang() { [[ -x "$1/bin/clang" || -L "$1/bin/clang" ]]; }
 
@@ -136,7 +136,7 @@ fi
 
 KSRC="" CLANG=""
 if [[ $DRY == 0 ]]; then
-  resolve "kernel source" valid_ksrc "$KSRC_ARG" "$HOME"/gki-common* "$REPO"/../gki-common*
+  resolve "kernel source" valid_ksrc "$KSRC_ARG" "$HOME"/kernel_xiaomi_sm6225* "$REPO"/../kernel_xiaomi_sm6225*
   KSRC="$DIR_ANS"
   resolve "clang" valid_clang "$CLANG_ARG" "$HOME/neutron-clang" "$HOME"/*clang* "$REPO/../neutron-clang"
   CLANG="$DIR_ANS"

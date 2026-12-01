@@ -15,7 +15,7 @@ mkdir -p ./audit_logs
 
 # Query all build jobs for this run (ignoring orchestration / release jobs and skipped jobs)
 gh api --paginate "/repos/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}/jobs" \
-  --jq '.jobs[] | select((.name | test("GKI|build|Kernel")) and (.name | test("Setup|Package|Release|Notify|matrix") | not) and .conclusion != "skipped") | [.id, .name] | @tsv' \
+  --jq '.jobs[] | select((.name | test("OSS|build|Kernel")) and (.name | test("Setup|Package|Release|Notify|matrix") | not) and .conclusion != "skipped") | [.id, .name] | @tsv' \
   > /tmp/build_jobs.tsv 2>/dev/null || true
 
 # Strip BOM, ISO timestamp prefix, ANSI escape codes, CRLF, and GHA grouping markers
@@ -29,7 +29,7 @@ _clean_log() {
 if [ -s /tmp/build_jobs.tsv ]; then
   while IFS=$'\t' read -r JOB_ID JOB_NAME; do
     [ -n "$JOB_ID" ] || continue
-    # Extract variant part after " / " — e.g. "GKI-KSU-Next / GKI-KSU-Next" → "GKI-KSU-Next"
+    # Extract variant part after " / " — e.g. "OSS-KSU-Next / OSS-KSU-Next" -> "OSS-KSU-Next"
     SAFE=$(echo "$JOB_NAME" | sed 's|.* / ||' | sed 's/[^a-zA-Z0-9._-]/_/g' | sed 's/__*/_/g; s/^_//; s/_$//')
     echo "[LOG] Fetching audit log for $JOB_NAME ($JOB_ID) -> ${SAFE}.log"
     gh api --allow-escape-sequences "/repos/${GITHUB_REPOSITORY}/actions/jobs/${JOB_ID}/logs" \

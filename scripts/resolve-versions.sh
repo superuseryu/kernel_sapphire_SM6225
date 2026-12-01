@@ -11,14 +11,6 @@ KERNEL_VERSION=$([ -f "$VERSION_FILE" ] && cat "$VERSION_FILE" || echo "5.15.x")
 UNAME_FILE=$(find ./artifacts -name "kernel_uname.txt" | head -1)
 KERNEL_UNAME=$([ -f "$UNAME_FILE" ] && cat "$UNAME_FILE" || echo "$KERNEL_VERSION")
 
-# GKI-Legacy artifacts are "gkilegacy-<ksu>", which doesn't match "gki-*", so on a
-# legacy build these come back empty and callers fall back to KERNEL_VERSION/KERNEL_UNAME above.
-GKI_VERSION_FILE=$(find ./artifacts -path "*gki-*" -name "kernel_version.txt" | head -1)
-GKI_UNAME_FILE=$(find ./artifacts -path "*gki-*" -name "kernel_uname.txt" | head -1)
-
-KERNEL_VERSION_GKI=$([ -f "$GKI_VERSION_FILE" ] && cat "$GKI_VERSION_FILE" || echo "")
-KERNEL_UNAME_GKI=$([ -f "$GKI_UNAME_FILE" ] && cat "$GKI_UNAME_FILE" || echo "$KERNEL_VERSION_GKI")
-
 # NOTE: pipeline exit code is from last cmd (tr), so jq failures are swallowed
 # without pipefail. Use two-step fetch + explicit fallback instead.
 _susfs_raw=$(curl -sf "https://api.github.com/repos/sidex15/susfs4ksu-module/tags" 2>/dev/null \
@@ -116,18 +108,7 @@ SKSU_MANAGER_SPOOFED_ARTIFACT_ID=$([ -n "$_sr" ] && \
 
 DATE_TAG=$(date +'%Y%m%d')
 
-: "${WORKFLOW_TYPE:-aio}"
-
-if [ "$WORKFLOW_TYPE" = "compat" ]; then
-  _tag_prefix="compat-"
-  RELEASE_NAME="Seiran-GKI-Compat"
-elif [ "$WORKFLOW_TYPE" = "legacy" ]; then
-  _tag_prefix="legacy-"
-  RELEASE_NAME="Seiran-GKI-Legacy"
-else
-  _tag_prefix=""
-  RELEASE_NAME="Seiran-GKI"
-fi
+RELEASE_NAME="Seiran-OSS"
 
 if [ "$BUILD_TYPE" = "testing" ]; then
   RELEASE_TAG="${_tag_prefix}${SUSFS_VERSION}-testing"
@@ -151,8 +132,6 @@ RELEASE_URL="https://github.com/${GITHUB_REPOSITORY}/releases/tag/${ENCODED_TAG}
   echo "SKSU_MANAGER_SPOOFED_ARTIFACT_ID=$SKSU_MANAGER_SPOOFED_ARTIFACT_ID"
   echo "KERNEL_VERSION=$KERNEL_VERSION"
   echo "KERNEL_UNAME=$KERNEL_UNAME"
-  echo "KERNEL_VERSION_GKI=$KERNEL_VERSION_GKI"
-  echo "KERNEL_UNAME_GKI=$KERNEL_UNAME_GKI"
   echo "SUSFS_VERSION=$SUSFS_VERSION"
   echo "KSUN_TAG=$KSUN_TAG"
   echo "SKSU_TAG=$SKSU_TAG"
@@ -165,11 +144,7 @@ RELEASE_URL="https://github.com/${GITHUB_REPOSITORY}/releases/tag/${ENCODED_TAG}
 } >> "${GITHUB_ENV:-/dev/null}"
 
 echo "[OK] Versions resolved"
-if [ -n "$KERNEL_UNAME_GKI" ]; then
-  echo "  GKI base: $KERNEL_UNAME_GKI"
-else
-  echo "  Kernel  : $KERNEL_VERSION"
-fi
+echo "  Kernel  : $KERNEL_VERSION"
 echo "  SUSFS   : $SUSFS_VERSION"
 echo "  KSU-Next: $KSUN_TAG"
 echo "  SukiSU-Ultra: $SKSU_TAG"

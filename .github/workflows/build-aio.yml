@@ -26,7 +26,7 @@ on:
         type: boolean
         default: false
       fast_test:
-        description: "Fast boot test — GKI-KSU-Next only, no release"
+        description: "Fast boot test — OSS-KSU-Next only, no release"
         type: boolean
         default: false
       use_ccache:
@@ -69,11 +69,11 @@ jobs:
       fail-fast: false
       matrix:
         variant:
-          - name:      "GKI-KSU-Next"
-            source:    "gki"
+          - name:      "OSS-KSU-Next"
+            source:    "oss"
             ksu:       "ksun"
-            prefix:    "GKI_KSU-Next"
-            artifact:  "gki-ksun"
+            prefix:    "OSS_KSU-Next"
+            artifact:  "oss-ksun"
             defconfig: "gki_defconfig"
     uses: ./.github/workflows/build-kernel.yml
     with:
@@ -99,25 +99,25 @@ jobs:
       fail-fast: false
       matrix:
         variant:
-          - name:      "GKI-KSU-Next"
-            source:    "gki"
+          - name:      "OSS-KSU-Next"
+            source:    "oss"
             ksu:       "ksun"
-            prefix:    "GKI_KSU-Next"
-            artifact:  "gki-ksun"
+            prefix:    "OSS_KSU-Next"
+            artifact:  "oss-ksun"
             defconfig: "gki_defconfig"
 
-          - name:      "GKI-SukiSU-Ultra"
-            source:    "gki"
+          - name:      "OSS-SukiSU-Ultra"
+            source:    "oss"
             ksu:       "sksu"
-            prefix:    "GKI_SukiSU-Ultra"
-            artifact:  "gki-sksu"
+            prefix:    "OSS_SukiSU-Ultra"
+            artifact:  "oss-sksu"
             defconfig: "gki_defconfig"
 
-          - name:      "GKI-NoKSU"
-            source:    "gki"
+          - name:      "OSS-NoKSU"
+            source:    "oss"
             ksu:       "none"
-            prefix:    "GKI_NoKSU"
-            artifact:  "gki-nksu"
+            prefix:    "OSS_NoKSU"
+            artifact:  "oss-nksu"
             defconfig: "gki_defconfig"
 
     uses: ./.github/workflows/build-kernel.yml
@@ -145,7 +145,7 @@ jobs:
       zip_mode:   ${{ inputs.zip_mode || 'per-variant' }}
       build_type: ${{ inputs.build_type || 'stable' }}
       start_time: ${{ needs.setup.outputs.start_time }}
-      workflow_type: aio
+      workflow_type: oss
       nuke_release: ${{ inputs.nuke_release }}
       notify: ${{ inputs.notify == true }}
       use_ccache: ${{ inputs.use_ccache == true }}

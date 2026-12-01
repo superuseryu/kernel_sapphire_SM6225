@@ -151,8 +151,8 @@ elif [ "$MODE" = "staging" ]; then
     MSG="${MSG}Actor: ${GITHUB_ACTOR:-yurika-sudo}%0A"
     MSG="${MSG}Date: ${DATE_STR}%0A"
     MSG="${MSG}%0A"
-    MSG="${MSG}GKI-KSU-Next: passed%0A"
-    MSG="${MSG}GKI-SukiSU-Ultra: passed%0A"
+    MSG="${MSG}OSS-KSU-Next: passed%0A"
+    MSG="${MSG}OSS-SukiSU-Ultra: passed%0A"
     MSG="${MSG}%0A"
     MSG="${MSG}Safe to dispatch AIO build.%0A"
     MSG="${MSG}%0A"
@@ -189,7 +189,6 @@ elif [ "$MODE" = "check" ]; then
     MSG="${MSG}KSU-Next: <code>${CHECK_KSUN_TAG:-?}</code>%0A"
     MSG="${MSG}SukiSU-Ultra: <code>${CHECK_SKSU_TAG:-?}</code>%0A"
     MSG="${MSG}SUSFS: <code>${CHECK_SUSFS_TAG:-?}</code>%0A"
-    MSG="${MSG}GKI: <code>${CHECK_GKI_SUB:-?}</code>%0A"
     MSG="${MSG}<a href='${RUN_URL}'>Logs</a>"
     _tg_msg "$MSG"
     exit 0
@@ -201,7 +200,6 @@ elif [ "$MODE" = "check" ]; then
   MSG="${MSG}KSU-Next: <code>${CHECK_KSUN_TAG:-?}</code>%0A"
   MSG="${MSG}SukiSU-Ultra: <code>${CHECK_SKSU_TAG:-?}</code>%0A"
   MSG="${MSG}SUSFS: <code>${CHECK_SUSFS_TAG:-?}</code>%0A"
-  MSG="${MSG}GKI: <code>${CHECK_GKI_SUB:-?}</code>%0A"
 
   if [ -n "${HELD_BACK:-}" ]; then
     MSG="${MSG}%0AHeld back (gate failed):%0A"

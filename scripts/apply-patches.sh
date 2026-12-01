@@ -43,9 +43,7 @@ apply_patch "$BASE/unicode_bypass_fix_6.1-.patch"                  "unicode_bypa
 apply_patch "$BASE/use_unlikely_wrap_cpufreq.patch"                "use_unlikely_wrap_cpufreq"
 
 # Patch roles:
-#   patches/common/     - the AIO set (kernel 5.15.226), used by SOURCE_TYPE=gki
-#   patches/<src>-only/ - patches that exist only for one source type
-# GKI-Legacy never touches patches/common: it has its own set, and the patches
+#   patches/testing/    - applied only for BUILD_TYPE=testing
 echo "=== Applying local patches ==="
 PATCHES_DIR="$WORK_DIR/patches"
 
@@ -68,46 +66,7 @@ apply_local_patch() {
 # Skipped by default: the RTL8188GU wifi dongle driver is not needed for the
 # target devices and the patch is very large, so it only slows the build.
 SKIP_PATCHES="rtl8188gu-driver-5.15-sapphire"
-FALLBACK_DIR=""
-if [ "$SOURCE_TYPE" = "gki-compat" ]; then
-  FALLBACK_DIR="$PATCHES_DIR/gki-compat-only"
-fi
 
-if [ -d "$PATCHES_DIR/common" ]; then
-  # seiran source_type: the kernel tree already carries the common set as
-  # source (see superuseryu/kernel_xiaomi_sm6225 branch seiran). Only
-  # build-time-only patches (KSU/SUSFS/NoMount) are applied by later steps.
-  if [ "$SOURCE_TYPE" != "seiran" ]; then
-  for PATCH in "$PATCHES_DIR/common"/*.patch; do
-    [ -f "$PATCH" ] || continue
-    NAME="$(basename "$PATCH" .patch)"
-    # Skip optional large driver patches not needed for target devices.
-    if echo "$SKIP_PATCHES" | grep -qw "$NAME"; then
-      echo "[SKIP-BUILD] $NAME - disabled (large optional driver)"
-      LOCAL_SKIPPED=$((LOCAL_SKIPPED + 1))
-      continue
-    fi
-    # For gki-compat: try common patch first; on failure look for a
-    # source-specific fallback before giving up.
-    DRY_LOG="/tmp/patchdry_${NAME//[^a-zA-Z0-9]/_}.log"
-    if ! patch -p1 --dry-run --forward --quiet < "$PATCH" > "$DRY_LOG" 2>&1; then
-      if patch -p1 --dry-run --reverse --quiet < "$PATCH" > "$DRY_LOG" 2>&1; then
-        echo "[SKIP] $NAME - already applied"
-        LOCAL_SKIPPED=$((LOCAL_SKIPPED + 1))
-      elif [ -n "$FALLBACK_DIR" ] && [ -f "$FALLBACK_DIR/${NAME}.patch" ]; then
-        echo "[FALLBACK] $NAME - common failed - trying ${SOURCE_TYPE}-only fallback"
-        apply_local_patch "$FALLBACK_DIR/${NAME}.patch" "$NAME"
-      else
-        apply_local_patch "$PATCH" "$NAME"
-      fi
-      rm -f "$DRY_LOG"
-      continue
-    fi
-    rm -f "$DRY_LOG"
-    apply_local_patch "$PATCH" "$NAME"
-  done
-  fi  # end SOURCE_TYPE != seiran guard
-fi
 
 # ntsync-compat: the SUSFS ntsync source selects its code path from
 # LINUX_VERSION_CODE, so the rewrite must run AFTER the spoof patch is in.

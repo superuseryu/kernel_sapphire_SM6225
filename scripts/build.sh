@@ -95,50 +95,6 @@ make "${MAKE_FLAGS[@]}" "$DEFCONFIG"
 
 ./scripts/config --file "${OUT_DIR}/dist/.config" \
   --set-str LOCALVERSION "-android16-6-r${GITHUB_RUN_NUMBER}-${GITHUB_SHA:0:8}"
-if [ "$SOURCE_TYPE" != "oss" ]; then
-echo "[${SOURCE_TYPE^^}] Switching to ThinLTO..."
-./scripts/config --file "${OUT_DIR}/dist/.config" \
-  -e LTO_CLANG \
-  -d LTO_NONE \
-  -e LTO_CLANG_THIN \
-  -d LTO_CLANG_FULL \
-  -e THINLTO
-echo "[${SOURCE_TYPE^^}] Forcing mq-deadline and stripping BFQ..."
-./scripts/config --file "${OUT_DIR}/dist/.config" \
-  -e MQ_IOSCHED_DEADLINE \
-  -d IOSCHED_BFQ \
-  -d BFQ_GROUP_IOSCHED \
-  -d DEFAULT_BFQ \
-  -d DEFAULT_NONE \
-  -e DEFAULT_DEADLINE \
-  --set-str DEFAULT_MQ_IOSCHED "mq-deadline"
-echo "[${SOURCE_TYPE^^}] Re-enforcing TCP_CONG=bbr3..."
-./scripts/config --file "${OUT_DIR}/dist/.config" \
-  -e TCP_CONG_ADVANCED \
-  -d TCP_CONG_BBR \
-  -e TCP_CONG_WESTWOOD \
-  -e TCP_CONG_BBR3 \
-  --set-str DEFAULT_TCP_CONG "bbr3" \
-  -d DEFAULT_BBR \
-  -e DEFAULT_BBR3
-echo "[${SOURCE_TYPE^^}] Re-enforcing ZRAM_DEF_COMP=lz4..."
-./scripts/config --file "${OUT_DIR}/dist/.config" \
-  -d ZRAM_DEF_COMP_LZORLE \
-  -d ZRAM_DEF_COMP_ZSTD \
-  -e ZRAM_DEF_COMP_LZ4 \
-  -d ZRAM_DEF_COMP_LZO \
-  -d CRYPTO_LZO \
-  --set-str ZRAM_DEF_COMP "lz4"
-echo "[${SOURCE_TYPE^^}] Forcing Net Scheduler to FQ..."
-./scripts/config --file "${OUT_DIR}/dist/.config" \
-  -e NET_SCH_FQ \
-  -d NET_SCH_FQ_CODEL \
-  -e NET_SCH_CAKE \
-  -e NET_SCH_PIE \
-  -e NET_SCH_DEFAULT \
-  -e DEFAULT_FQ \
-  --set-str DEFAULT_NET_SCH "fq"
-fi
 make "${MAKE_FLAGS[@]}" olddefconfig
 make "${MAKE_FLAGS[@]}" prepare
 

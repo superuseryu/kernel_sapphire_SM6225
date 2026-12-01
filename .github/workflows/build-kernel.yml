@@ -18,7 +18,7 @@ on:
       sukisu_branch: { type: string, required: false, default: "builtin" }
       sukisu_ref: { type: string, required: false, default: "" }
       susfs_commit_pin: { type: string, required: false, default: "" }  # verify-gate only
-       seiran_branch:   { type: string, required: false, default: "seiran" }  # upstream OSS kernel branch
+      seiran_branch:   { type: string, required: false, default: "seiran" }  # upstream OSS kernel branch
 
 env:
   OUT_DIR: "out"
@@ -77,16 +77,6 @@ jobs:
         env:
           SOURCE_TYPE: ${{ inputs.source_type }}
         run: bash scripts/setup-toolchain.sh
-
-      - name: "Apply patches"
-        env:
-          SOURCE_TYPE: ${{ inputs.source_type }}
-          KSU_TYPE:    ${{ inputs.ksu_type }}
-          BUILD_TYPE:  ${{ inputs.build_type }}
-          DEFCONFIG:   ${{ inputs.defconfig }}
-        run: |
-          set -o pipefail
-          bash scripts/apply-patches.sh
 
       - name: "Setup NoMount"
         working-directory: ${{ env.KERNEL_SRC }}

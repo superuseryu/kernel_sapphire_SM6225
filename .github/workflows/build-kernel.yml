@@ -48,9 +48,6 @@ jobs:
           SEIRAN_BRANCH: ${{ inputs.seiran_branch }}
         run: bash scripts/clone-source.sh
 
-      - name: "Fix source warnings"
-        run: bash scripts/fix-source-warnings.sh "${{ env.KERNEL_SRC }}"
-
       - name: "Configure ccache"
         if: inputs.use_ccache == true
         run: |
@@ -130,12 +127,6 @@ jobs:
           sukisu_branch: ${{ inputs.sukisu_branch }}
           sukisu_ref: ${{ inputs.sukisu_ref }}
           susfs_commit_pin: ${{ inputs.susfs_commit_pin }}
-
-      - name: "Droidspaces"
-        working-directory: ${{ env.KERNEL_SRC }}
-        run: |
-          bash ${{ github.workspace }}/scripts/droidspaces.sh \
-            "arch/arm64/configs/${{ inputs.defconfig }}"
 
       - name: "Kernel configs"
         uses: ./.github/actions/setup-configs

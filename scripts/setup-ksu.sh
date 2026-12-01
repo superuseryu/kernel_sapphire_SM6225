@@ -484,3 +484,8 @@ elif [ "$KSU_TYPE" = "sksu" ]; then
 fi
 
 echo "[OK] KSU setup complete: $KSU_TYPE"
+
+# ntsync-compat: the SUSFS ntsync source selects its code path from
+# LINUX_VERSION_CODE, so the rewrite must run AFTER the spoof patch is
+# in. No-ops on an unspoofed tree.
+python3 "$WORK_DIR/scripts/ntsync-compat.py" "$KERNEL_DIR"

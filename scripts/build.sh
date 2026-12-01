@@ -107,8 +107,28 @@ echo "[${SOURCE_TYPE^^}] Forcing Net Scheduler to FQ..."
   -e NET_SCH_DEFAULT \
   -e DEFAULT_FQ \
   --set-str DEFAULT_NET_SCH "fq"
-make "${MAKE_FLAGS[@]}" olddefconfig  
+make "${MAKE_FLAGS[@]}" olddefconfig
+make "${MAKE_FLAGS[@]}" prepare
 
+python3 - "${OUT_DIR}/dist/include/generated/uapi/linux/version.h" <<'PY'
+from pathlib import Path
+import re
+import sys
+
+header = Path(sys.argv[1])
+text = header.read_text()
+pattern = r'(?m)^(#define LINUX_VERSION_CODE\b[^\n]*)$'
+if "/* sapphire: preserve SUSFS LINUX_VERSION_CODE pin */" not in text:
+    text, count = re.subn(
+        pattern,
+        r'/* sapphire: preserve SUSFS LINUX_VERSION_CODE pin */\n#ifndef LINUX_VERSION_CODE\n\1\n#endif',
+        text,
+        count=1,
+    )
+    if count != 1:
+        raise SystemExit(f"Could not guard LINUX_VERSION_CODE in {header}")
+    header.write_text(text)
+PY
 
 echo "[${SOURCE_TYPE^^}] Building Image + modules..."
 if ! make "${MAKE_FLAGS[@]}" Image modules 2>&1 | tee "$LOG"; then

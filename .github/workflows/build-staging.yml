@@ -13,9 +13,9 @@ on:
         options:
           - oss
       seiran_branch:
-        description: "seiran kernel branch (seiran source only)"
+        description: "kernel branch (oss source)"
         type: string
-        default: "seiran"
+        default: "6.12"
       ksu_variants:
         description: "KSU variant(s) to build"
         type: choice

@@ -93,8 +93,9 @@ PY
 echo "[${SOURCE_TYPE^^}] Building defconfig: $DEFCONFIG"
 make "${MAKE_FLAGS[@]}" "$DEFCONFIG"
 
+KERNEL_SHA=$(git -C "$KERNEL_SRC" rev-parse --short=7 HEAD 2>/dev/null || echo "unknown")
 ./scripts/config --file "${OUT_DIR}/dist/.config" \
-  --set-str LOCALVERSION "-android16-6-r${GITHUB_RUN_NUMBER}-${GITHUB_SHA:0:8}"
+  --set-str LOCALVERSION "-android16-6-r${GITHUB_RUN_NUMBER:-0}-b${GITHUB_SHA:0:7}-k${KERNEL_SHA}"
 make "${MAKE_FLAGS[@]}" olddefconfig
 make "${MAKE_FLAGS[@]}" prepare
 

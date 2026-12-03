@@ -11,7 +11,7 @@ mkdir -p "$KERNEL_SRC"
 case "$SOURCE_TYPE" in
   oss)
     SEIRAN_REPO="${SEIRAN_REPO:-https://github.com/superuseryu/kernel_xiaomi_sm6225}"
-    SEIRAN_BRANCH="${SEIRAN_BRANCH:-seiran}"
+    SEIRAN_BRANCH="${SEIRAN_BRANCH:-6.12}"
     echo "[OSS] Cloning $SEIRAN_REPO@$SEIRAN_BRANCH ..."
     for attempt in 1 2 3; do
       git clone --recursive --branch "$SEIRAN_BRANCH" "$SEIRAN_REPO" "$KERNEL_SRC" --depth=1 && break

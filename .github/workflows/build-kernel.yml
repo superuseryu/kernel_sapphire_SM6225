@@ -18,7 +18,7 @@ on:
       sukisu_branch: { type: string, required: false, default: "builtin" }
       sukisu_ref: { type: string, required: false, default: "" }
       susfs_commit_pin: { type: string, required: false, default: "" }  # verify-gate only
-      seiran_branch:   { type: string, required: false, default: "seiran" }  # upstream OSS kernel branch
+      seiran_branch:   { type: string, required: false, default: "6.12" }  # upstream OSS kernel branch
 
 env:
   OUT_DIR: "out"

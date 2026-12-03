@@ -42,11 +42,11 @@ CONFIG_KSU_SUSFS_SUS_SU=y
 CONFIG_BBG=y
 EOF
 
-# SukiSU-Ultra
+# SukiSU-Ultra (KPM disabled: explicit manager patching triggers splash-screen bootloops on spoofed 6.12)
 elif [ "$KSU_TYPE" = "sksu" ]; then
 cat >> "$CF" << 'EOF'
 CONFIG_KSU=y
-CONFIG_KPM=y
+CONFIG_KPM=n
 CONFIG_KSU_SUSFS=y
 CONFIG_KSU_SUSFS_SUS_PATH=y
 CONFIG_KSU_SUSFS_SUS_MOUNT=y

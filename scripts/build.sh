@@ -93,7 +93,8 @@ PY
 echo "[${SOURCE_TYPE^^}] Building defconfig: $DEFCONFIG"
 make "${MAKE_FLAGS[@]}" "$DEFCONFIG"
 
-KERNEL_SHA=$(git -C "$KERNEL_SRC" rev-parse --short=7 HEAD 2>/dev/null || echo "unknown")
+# clone-source.sh records KERNEL_SHA before build-time commits move HEAD.
+KERNEL_SHA="${KERNEL_SHA:-$(git -C "$KERNEL_SRC" rev-parse --short=7 HEAD 2>/dev/null || echo "unknown")}"
 ./scripts/config --file "${OUT_DIR}/dist/.config" \
   --set-str LOCALVERSION "-android16-6-r${GITHUB_RUN_NUMBER:-0}-b${GITHUB_SHA:0:7}-k${KERNEL_SHA}"
 make "${MAKE_FLAGS[@]}" olddefconfig

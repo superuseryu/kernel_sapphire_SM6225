@@ -20,6 +20,11 @@ case "$SOURCE_TYPE" in
       sleep 30
     done
     [ -d "$KERNEL_SRC/.git" ] || { echo "[ERROR] OSS clone failed after 3 attempts"; exit 1; }
+    # Record the branch tip before build-time commits shift HEAD, so the
+    # -k<sha> in uname -r names the kernel repo commit, not the runner patch.
+    KERNEL_SHA=$(git -C "$KERNEL_SRC" rev-parse --short=7 HEAD 2>/dev/null || echo "unknown")
+    echo "KERNEL_SHA=$KERNEL_SHA" >> "${GITHUB_ENV:-/dev/null}"
+    echo "[OSS] Kernel SHA: $KERNEL_SHA"
     ;;
 
   *)

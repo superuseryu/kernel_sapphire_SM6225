@@ -289,19 +289,19 @@ _clone_susfs() {
 }
 
 _pin_lvc_after() {
-  local F="$1" ANCHOR="$2"
+  local F="$1" ANCHOR="$2" MODE="${3:-one}"
   [ -f "$F" ] || { echo "[FAIL] _pin_lvc_after: $F not found"; return 1; }
-  if [ "$(grep -cFx -- "$ANCHOR" "$F")" != 1 ]; then
-    echo "[FAIL] _pin_lvc_after: expected exactly 1 '$ANCHOR' in $F"
-    return 1
-  fi
-  # skip if pin already exists immediately after this specific anchor
-  if grep -A1 -Fx -- "$ANCHOR" "$F" | grep -q "sapphire: pin LINUX_VERSION_CODE"; then
-    return 0
-  fi
-  if [ "$(grep -cFx -- "$ANCHOR" "$F")" != 1 ]; then
-    echo "[FAIL] _pin_lvc_after: expected exactly 1 '$ANCHOR' in $F"
-    return 1
+  local COUNT
+  COUNT=$(grep -cFx -- "$ANCHOR" "$F")
+  if [ "$MODE" = "all" ]; then
+    [ "$COUNT" -ge 1 ] || { echo "[FAIL] _pin_lvc_after: expected >= 1 '$ANCHOR' in $F"; return 1; }
+    grep -q "sapphire: pin LINUX_VERSION_CODE" "$F" && return 0
+  else
+    [ "$COUNT" = 1 ] || { echo "[FAIL] _pin_lvc_after: expected exactly 1 '$ANCHOR' in $F"; return 1; }
+    # skip if pin already exists immediately after this specific anchor
+    if grep -A1 -Fx -- "$ANCHOR" "$F" | grep -q "sapphire: pin LINUX_VERSION_CODE"; then
+      return 0
+    fi
   fi
   awk -v a="$ANCHOR" '{ print } $0 == a { print "/* sapphire: pin LINUX_VERSION_CODE to real 5.15.220 (spoofed to 6.12) */"; print "#undef LINUX_VERSION_CODE"; print "#define LINUX_VERSION_CODE KERNEL_VERSION(5, 15, 220)" }' "$F" > "$F.sapphire.tmp" \
     && cat "$F.sapphire.tmp" > "$F" && rm -f "$F.sapphire.tmp"
@@ -325,24 +325,32 @@ _pin_lvc_before() {
 }
 
 _pin_sksu_lvc() {
-  # SukiSU-Ultra/builtin unity build: ksu_main.c includes all .c files directly.
-  # kernel-release-spoof sets VERSION=6 PATCHLEVEL=12.
-  # Any include of <linux/version.h> resets LINUX_VERSION_CODE to 6.12.
-  # Pin LINUX_VERSION_CODE to 5.15.220 immediately after every <linux/version.h>
-  # include in the SukiSU-Ultra tree so the entire unity build stays on 5.15.
-  _pin_lvc_after "SukiSU-Ultra/kernel/kernel_includes.h" '#include <linux/version.h>' || return 1
-  _pin_lvc_before "SukiSU-Ultra/kernel/kernel_includes.h" '// versioned / conditional' || return 1
-  _pin_lvc_after "SukiSU-Ultra/kernel/kernel_includes.h" '#include <linux/lsm_hooks.h>' || return 1
-  _pin_lvc_after "SukiSU-Ultra/kernel/include/arch.h" '#include <linux/version.h>' || return 1
-  _pin_lvc_after "SukiSU-Ultra/kernel/manager/pkg_observer_compat.h" '#include <linux/version.h>' || return 1
-  _pin_lvc_after "SukiSU-Ultra/kernel/extension/dynamic_sig_fallback.c" '#include <linux/version.h>' || return 1
-  _pin_lvc_after "SukiSU-Ultra/kernel/extension/cpu_spoof.c" '#include <linux/version.h>' || return 1
-  _pin_lvc_after "SukiSU-Ultra/kernel/extension/kpm/compact.c" '#include "compact.h"' || return 1
-  _pin_lvc_after "SukiSU-Ultra/kernel/extension/kpm/super_access.c" '#include <linux/kprobes.h>' || return 1
-  _pin_lvc_after "SukiSU-Ultra/kernel/feature/mount_hide.c" '#include <linux/types.h>' || return 1
-  _pin_lvc_after "SukiSU-Ultra/kernel/feature/selinux_hide.c" '#include "objsec.h"' || return 1
-  _pin_lvc_after "SukiSU-Ultra/kernel/infra/symbol_resolver.c" '#include "infra/symbol_resolver.h"' || return 1
-  _pin_lvc_after "SukiSU-Ultra/kernel/preinit/preinit.c" '#include <linux/version.h>' || return 1
+  # SukiSU-Ultra/builtin unity build: keep all LINUX_VERSION_CODE checks on 5.15
+  # when kernel-release-spoof sets VERSION=6 PATCHLEVEL=12.
+  if [ -f "SukiSU-Ultra/kernel/include/prelude.h" ]; then
+    _pin_lvc_after "SukiSU-Ultra/kernel/include/prelude.h" '#include <linux/version.h>' all || return 1
+    _pin_lvc_after "SukiSU-Ultra/kernel/include/arch.h" '#include <linux/version.h>' || return 1
+    _pin_lvc_after "SukiSU-Ultra/kernel/hook/arm64/tiny_trampoline.h" '#include <linux/version.h>' || return 1
+    _pin_lvc_after "SukiSU-Ultra/kernel/hook/arm64/branch_patch.h" '#include <linux/version.h>' || return 1
+    _pin_lvc_after "SukiSU-Ultra/kernel/feature/mount_hide.c" '#include <linux/version.h>' || return 1
+  elif [ -f "SukiSU-Ultra/kernel/kernel_includes.h" ]; then
+    _pin_lvc_after "SukiSU-Ultra/kernel/kernel_includes.h" '#include <linux/version.h>' || return 1
+    _pin_lvc_before "SukiSU-Ultra/kernel/kernel_includes.h" '// versioned / conditional' || return 1
+    _pin_lvc_after "SukiSU-Ultra/kernel/kernel_includes.h" '#include <linux/lsm_hooks.h>' || return 1
+    _pin_lvc_after "SukiSU-Ultra/kernel/include/arch.h" '#include <linux/version.h>' || return 1
+    _pin_lvc_after "SukiSU-Ultra/kernel/manager/pkg_observer_compat.h" '#include <linux/version.h>' || return 1
+    _pin_lvc_after "SukiSU-Ultra/kernel/extension/dynamic_sig_fallback.c" '#include <linux/version.h>' || return 1
+    _pin_lvc_after "SukiSU-Ultra/kernel/extension/cpu_spoof.c" '#include <linux/version.h>' || return 1
+    _pin_lvc_after "SukiSU-Ultra/kernel/extension/kpm/compact.c" '#include "compact.h"' || return 1
+    _pin_lvc_after "SukiSU-Ultra/kernel/extension/kpm/super_access.c" '#include <linux/kprobes.h>' || return 1
+    _pin_lvc_after "SukiSU-Ultra/kernel/feature/mount_hide.c" '#include <linux/types.h>' || return 1
+    _pin_lvc_after "SukiSU-Ultra/kernel/feature/selinux_hide.c" '#include "objsec.h"' || return 1
+    _pin_lvc_after "SukiSU-Ultra/kernel/infra/symbol_resolver.c" '#include "infra/symbol_resolver.h"' || return 1
+    _pin_lvc_after "SukiSU-Ultra/kernel/preinit/preinit.c" '#include <linux/version.h>' || return 1
+  else
+    echo "[FAIL] _pin_sksu_lvc: neither prelude.h nor kernel_includes.h found"
+    return 1
+  fi
 }
 
 _pin_ksun_lvc() {

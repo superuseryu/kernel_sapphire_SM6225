@@ -458,7 +458,9 @@ elif [ "$KSU_TYPE" = "sksu" ]; then
   [ -d "SukiSU-Ultra" ] || { echo "[ERROR] SukiSU-Ultra not found"; exit 1; }
 
   cd SukiSU-Ultra
-  git fetch --tags 2>/dev/null || true
+  # git fetch --tags against the Forgejo instance can stall for ~20 min;
+  # tags are only used for git describe, so bound it hard.
+  timeout 60 git fetch --tags 2>/dev/null || true
   if [ -n "$_sukisu_ref" ]; then
     _checkout_pin "." "$_sukisu_ref" "SukiSU Nova"
   fi

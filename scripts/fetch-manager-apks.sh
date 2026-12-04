@@ -64,7 +64,11 @@ _fetch_release() {
   local repo="$1" glob="$2" label="$3"
   local url json asset dl tmp apk apk_name dest
 
-  json=$(curl -sf --max-time 20 \
+  # GITHUB_TOKEN is set in CI; anonymous api.github.com is rate-limited per
+  # runner IP, which made curl -sf fail silently and skip the fallback.
+  local auth=()
+  [ -n "${GITHUB_TOKEN:-}" ] && auth=(-H "Authorization: Bearer ${GITHUB_TOKEN}")
+  json=$(curl -sf --max-time 20 "${auth[@]}" \
     "https://api.github.com/repos/${repo}/releases/latest") || {
     echo "[FALLBACK] $label: no GitHub release reachable for $repo"
     return 0

@@ -14,8 +14,11 @@ on:
           - oss
       seiran_branch:
         description: "kernel branch (oss source)"
-        type: string
+        type: choice
         default: "6.12"
+        options:
+          - 6.12
+          - 5.15
       ksu_variants:
         description: "KSU variant(s) to build"
         type: choice
@@ -86,7 +89,13 @@ jobs:
       build_type:    "testing"
       notify:        ${{ inputs.notify == true }}
       use_ccache:    ${{ inputs.use_ccache == true }}
-      seiran_branch: ${{ inputs.seiran_branch }}
+      seiran_branch:
+        description: "kernel branch (oss source)"
+        type: choice
+        default: "6.12"
+        options:
+          - 6.12
+          - 5.15 ${{ inputs.seiran_branch }}
     secrets: inherit
 
   notify:

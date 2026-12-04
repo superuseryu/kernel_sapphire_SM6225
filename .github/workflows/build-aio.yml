@@ -45,6 +45,13 @@ on:
         description: "Optional exact SukiSU commit SHA"
         type: string
         default: ""
+      seiran_branch:
+        description: "kernel branch (oss source)"
+        type: choice
+        default: "6.12"
+        options:
+          - 6.12
+          - 5.15
 
 permissions:
   contents: write
@@ -134,6 +141,7 @@ jobs:
       sukisu_repo_url: ${{ inputs.sukisu_repo_url }}
       sukisu_branch: ${{ inputs.sukisu_branch }}
       sukisu_ref: ${{ inputs.sukisu_ref }}
+      seiran_branch: ${{ inputs.seiran_branch || '6.12' }}
     secrets: inherit
 
   release:

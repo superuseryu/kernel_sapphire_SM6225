@@ -95,8 +95,17 @@ make "${MAKE_FLAGS[@]}" "$DEFCONFIG"
 
 # clone-source.sh records KERNEL_SHA before build-time commits move HEAD.
 KERNEL_SHA="${KERNEL_SHA:-$(git -C "$KERNEL_SRC" rev-parse --short=7 HEAD 2>/dev/null || echo "unknown")}"
+# Match the android-release prefix to the real source version (6.12 branch
+# keeps the spoofed 6.12.25 Makefile, 5.15 branch reports a true 5.15.x).
+_kmaj=$(awk '/^VERSION =/{print $3}' "$KERNEL_SRC/Makefile")
+_min=$(awk '/^PATCHLEVEL =/{print $3}' "$KERNEL_SRC/Makefile")
+case "${_kmaj}.${_min}" in
+  6.12) _rel=android16-6 ;;
+  5.15) _rel=android13-5 ;;
+  *)    _rel="${_kmaj}.${_min}" ;;
+esac
 ./scripts/config --file "${OUT_DIR}/dist/.config" \
-  --set-str LOCALVERSION "-android16-6-r${GITHUB_RUN_NUMBER:-0}-b${GITHUB_SHA:0:7}-k${KERNEL_SHA}"
+  --set-str LOCALVERSION "-${_rel}-r${GITHUB_RUN_NUMBER:-0}-b${GITHUB_SHA:0:7}-k${KERNEL_SHA}"
 make "${MAKE_FLAGS[@]}" olddefconfig
 make "${MAKE_FLAGS[@]}" prepare
 

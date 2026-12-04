@@ -440,8 +440,21 @@ elif [ "$KSU_TYPE" = "sksu" ]; then
     fi
   fi
   echo "[SUKISU] repo=$_sukisu_repo branch=$_sukisu_branch ref=${_sukisu_ref:-none}"
-  git clone --depth=1 --branch "$_sukisu_branch" \
-    "$_sukisu_repo" SukiSU-Ultra
+  rm -rf SukiSU-Ultra
+  if [ -n "$_sukisu_ref" ]; then
+    # Pinned verify-gate run: honor the pin exactly, no timeout fallback.
+    git clone --depth=1 --branch "$_sukisu_branch" \
+      "$_sukisu_repo" SukiSU-Ultra
+  elif timeout 300 git clone --depth=1 --branch "$_sukisu_branch" \
+      "$_sukisu_repo" SukiSU-Ultra 2>/dev/null; then
+    echo "[OK] SukiSU-Ultra cloned from $_sukisu_repo"
+  else
+    echo "[FALLBACK] clone timed out or failed; retrying from GitHub mirror"
+    rm -rf SukiSU-Ultra
+    git clone --depth=1 --branch "$_sukisu_branch" \
+      "https://github.com/SukiSU-Ultra/SukiSU-Ultra.git" SukiSU-Ultra
+    SUKISU_FROM_MIRROR=1
+  fi
   [ -d "SukiSU-Ultra" ] || { echo "[ERROR] SukiSU-Ultra not found"; exit 1; }
 
   cd SukiSU-Ultra

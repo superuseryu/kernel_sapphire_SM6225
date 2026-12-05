@@ -83,11 +83,8 @@ jobs:
         run: |
           curl -LSs "https://raw.githubusercontent.com/maxsteeel/nomount/refs/heads/dev/kernel/setup.sh" \
             | bash -s dev
-          if [ "${{ inputs.source_type }}" = "oss" ]; then
-            echo 'aW1wb3J0IHJlCnBhdGggPSAnTm9Nb3VudC9rZXJuZWwvc3JjL25vbW91bnQuaCcKd2l0aCBvcGVuKHBhdGgpIGFzIGY6CiAgICBjb250ZW50ID0gZi5yZWFkKCkKcGluID0gJyNpZmRlZiBMSU5VWF9WRVJTSU9OX0NPREVcbiN1bmRlZiBMSU5VWF9WRVJTSU9OX0NPREVcbiNkZWZpbmUgTElOVVhfVkVSU0lPTl9DT0RFIEtFUk5FTF9WRVJTSU9OKDUsIDE1LCAyMjYpXG4jZW5kaWZcbicKY29udGVudCA9IGNvbnRlbnQucmVwbGFjZSgnI2luY2x1ZGUgPGxpbnV4L3ZlcnNpb24uaD4nLCAnI2luY2x1ZGUgPGxpbnV4L3ZlcnNpb24uaD5cbicgKyBwaW4sIDEpCndpdGggb3BlbihwYXRoLCAndycpIGFzIGY6CiAgICBmLndyaXRlKGNvbnRlbnQpCnByaW50KCdQaW5uZWQgTElOVVhfVkVSU0lPTl9DT0RFIHRvIDUuMTUuMjI2JykK' | base64 -d | python3
-          else
-            echo 'aW1wb3J0IHJlCnBhdGggPSAnTm9Nb3VudC9rZXJuZWwvc3JjL25vbW91bnQuaCcKd2l0aCBvcGVuKHBhdGgpIGFzIGY6CiAgICBjb250ZW50ID0gZi5yZWFkKCkKcGluID0gJyNpZmRlZiBMSU5VWF9WRVJTSU9OX0NPREVcbiN1bmRlZiBMSU5VWF9WRVJTSU9OX0NPREVcbiNkZWZpbmUgTElOVVhfVkVSU0lPTl9DT0RFIEtFUk5FTF9WRVJTSU9OKDUsIDE1LCAyMjApXG4jZW5kaWZcbicKY29udGVudCA9IGNvbnRlbnQucmVwbGFjZSgnI2luY2x1ZGUgPGxpbnV4L3ZlcnNpb24uaD4nLCAnI2luY2x1ZGUgPGxpbnV4L3ZlcnNpb24uaD5cbicgKyBwaW4sIDEpCndpdGggb3BlbihwYXRoLCAndycpIGFzIGY6CiAgICBmLndyaXRlKGNvbnRlbnQpCnByaW50KCdQaW5uZWQgTElOVVhfVkVSU0lPTl9DT0RFIHRvIDUuMTUuMjIwJykK' | base64 -d | python3
-          fi
+          if [ "${{ inputs.source_type }}" = "oss" ]; then PIN=226; else PIN=220; fi
+          echo 'aW1wb3J0IG9zLCByZQpwYXRoID0gJ05vTW91bnQva2VybmVsL3NyYy9ub21vdW50LmgnCnNwb29mZWQgPSBGYWxzZQp0cnk6CiAgICB3aXRoIG9wZW4oJ01ha2VmaWxlJykgYXMgZjoKICAgICAgICBtayA9IGYucmVhZCgpCiAgICBzcG9vZmVkID0gYm9vbChyZS5zZWFyY2gocideVkVSU0lPTlxzKj1ccyo2XGInLCBtaywgcmUuTSkpIGFuZCBib29sKHJlLnNlYXJjaChyJ15QQVRDSExFVkVMXHMqPVxzKjEyXGInLCBtaywgcmUuTSkpCmV4Y2VwdCBGaWxlTm90Rm91bmRFcnJvcjoKICAgIHBhc3MKaWYgbm90IHNwb29mZWQ6CiAgICBwcmludCgnW1NLSVBdIE5vTW91bnQgTFZDIHBpbjogdHJlZSBpcyBub3Qgc3Bvb2ZlZCcpCmVsc2U6CiAgICB3aXRoIG9wZW4ocGF0aCkgYXMgZjoKICAgICAgICBjb250ZW50ID0gZi5yZWFkKCkKICAgIHBpbiA9ICcjaWZkZWYgTElOVVhfVkVSU0lPTl9DT0RFXG4jdW5kZWYgTElOVVhfVkVSU0lPTl9DT0RFXG4jZGVmaW5lIExJTlVYX1ZFUlNJT05fQ09ERSBLRVJORUxfVkVSU0lPTig1LCAxNSwgJXMpXG4jZW5kaWZcbicgJSBvcy5lbnZpcm9uLmdldCgnUElOJywgJzIyNicpCiAgICBjb250ZW50ID0gY29udGVudC5yZXBsYWNlKCcjaW5jbHVkZSA8bGludXgvdmVyc2lvbi5oPicsICcjaW5jbHVkZSA8bGludXgvdmVyc2lvbi5oPlxuJyArIHBpbiwgMSkKICAgIHdpdGggb3BlbihwYXRoLCAndycpIGFzIGY6CiAgICAgICAgZi53cml0ZShjb250ZW50KQogICAgcHJpbnQoJ1Bpbm5lZCBMSU5VWF9WRVJTSU9OX0NPREUgdG8gNS4xNS4lcycgJSBvcy5lbnZpcm9uLmdldCgnUElOJywgJzIyNicpKQ==' | base64 -d | python3
 
       - name: "Setup BBG"
         if: inputs.ksu_type == 'ksun'

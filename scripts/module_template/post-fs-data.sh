@@ -59,7 +59,7 @@ fi
 
 _PC=$(_pick zram_comp "" ${ZRAM_SYS}/comp_algorithm)
 [ -n "$_PC" ] && echo "$_PC" > ${ZRAM_SYS}/comp_algorithm 2>/dev/null
-_RC=$(_pick zram_recomp zstdn_o ${ZRAM_SYS}/recomp_algorithm)
+_RC=$(_pick zram_recomp zstd ${ZRAM_SYS}/recomp_algorithm)
 echo "algo=$_RC priority=1" > ${ZRAM_SYS}/recomp_algorithm 2>/dev/null
 
 if [ "$IS_SWAP_ACTIVE" = "1" ]; then

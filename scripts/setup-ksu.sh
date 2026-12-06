@@ -190,6 +190,96 @@ EOF
   [ -f fs/namespace.c.rej ] && rm -f fs/namespace.c.rej && echo "[OK] removed fs/namespace.c.rej"
 }
 
+_patch_stat_gki_hunk5() {
+  # upstream d3375e5dde1f ("fs/stat.c: avoid harmless garbage value problem in
+  # vfs_statx_path()", 5.15.227 / CVE backports) inserts `if (error) goto out_path;`
+  # between vfs_getattr() and stat->mnt_id, breaking SUSFS fs/stat.c hunk #5 and
+  # leaving ksu_handle_stat() unhooked (causing `sh -c su` -> not found / 127).
+  # Match the call site (&dfd), not the extern declaration at the top of fs/stat.c.
+  if grep -q "ksu_handle_stat(&dfd" fs/stat.c; then
+    rm -f fs/stat.c.rej
+    return 0
+  fi
+  python3 - <<'EOF'
+import sys
+
+src = open("fs/stat.c").read()
+anchor1 = "\terror = user_path_at(dfd, filename, lookup_flags, &path);"
+anchor2 = "\tstat->mnt_id = real_mount(path.mnt)->mnt_id;\n"
+
+if src.count(anchor1) != 1:
+    print(f"[FAIL] stat.c: expected 1 user_path_at anchor, found {src.count(anchor1)}", file=sys.stderr)
+    sys.exit(1)
+if src.count(anchor2) != 1:
+    print(f"[FAIL] stat.c: expected 1 mnt_id anchor, found {src.count(anchor2)}", file=sys.stderr)
+    sys.exit(1)
+
+if "struct filename *fname = NULL;" not in src:
+    decl_anchor = "\tint error;\n\n\tif (flags & ~(AT_SYMLINK_NOFOLLOW"
+    if src.count(decl_anchor) != 1:
+        print("[FAIL] stat.c: vfs_statx local decl anchor not found", file=sys.stderr)
+        sys.exit(1)
+    src = src.replace(
+        decl_anchor,
+        "\tint error;\n#ifdef CONFIG_KSU_SUSFS\n\tstruct filename *fname = NULL;\n#endif\n\n\tif (flags & ~(AT_SYMLINK_NOFOLLOW",
+        1,
+    )
+
+repl1 = """#ifdef CONFIG_KSU_SUSFS
+\tfname = getname_flags(filename, lookup_flags, NULL);
+
+\tif (likely(susfs_is_current_proc_no_su()))
+\t\tgoto orig_flow;
+
+\tif (static_branch_likely(&ksu_su_compat_enabled)) {
+\t\tif (unlikely(__ksu_is_allow_uid_for_current(current_uid().val)))
+\t\t\tksu_handle_stat(&dfd, &fname, &flags);
+\t}
+
+orig_flow:
+\terror = filename_lookup(dfd, fname, lookup_flags, &path, NULL);
+\tputname(fname);
+#else
+\terror = user_path_at(dfd, filename, lookup_flags, &path);
+#endif"""
+
+repl2 = """#ifdef CONFIG_KSU_SUSFS_SUS_KSTAT
+\tif (stat->result_mask & (STATX_SUS_KSTAT_FUSE | STATX_SUS_KSTAT)) {
+\t\tstat->result_mask &= ~(STATX_SUS_KSTAT_FUSE | STATX_SUS_KSTAT);
+\t\tgoto bypass_orig_flow;
+\t}
+#endif // #ifdef CONFIG_KSU_SUSFS_SUS_KSTAT
+\tstat->mnt_id = real_mount(path.mnt)->mnt_id;
+#ifdef CONFIG_KSU_SUSFS_SUS_KSTAT
+bypass_orig_flow:
+#endif // #ifdef CONFIG_KSU_SUSFS_SUS_KSTAT
+"""
+
+src = src.replace(anchor1, repl1, 1).replace(anchor2, repl2, 1)
+open("fs/stat.c", "w").write(src)
+print("[OK] stat.c: hunk#5 (ksu_handle_stat + STATX_SUS_KSTAT) applied manually")
+EOF
+  [ -f fs/stat.c.rej ] && rm -f fs/stat.c.rej && echo "[OK] removed fs/stat.c.rej"
+}
+
+_apply_susfs_patches() {
+  local SUSFS_PATCH="susfs4ksu/kernel_patches/50_add_susfs_in_gki-android13-5.15.patch"
+  [ -f "$SUSFS_PATCH" ] && patch -p1 --forward --batch --fuzz=3 < "$SUSFS_PATCH" || true
+  _patch_namespace_gki_hunk1
+  _patch_stat_gki_hunk5
+  local _leftover_rejs
+  _leftover_rejs=$(find fs block drivers kernel mm scripts security include -name '*.rej' 2>/dev/null || true)
+  if [ -n "$_leftover_rejs" ]; then
+    echo "[FAIL] Unhandled SUSFS patch rejects:"
+    printf '%s\n' "$_leftover_rejs"
+    return 1
+  fi
+  mkdir -p fs include/linux
+  cp -f susfs4ksu/kernel_patches/fs/*            fs/
+  cp -f susfs4ksu/kernel_patches/include/linux/* include/linux/
+  _patch_susfs_def_h
+}
+
 _fix_ksu_umount_missing_set() {
     # official KernelSU main repo") dropped kernel_umount_feature_set()'s
   # definition but left the struct reference to it -- breaks compile.
@@ -401,14 +491,7 @@ if [ "$KSU_TYPE" = "ksun" ]; then
 
   # SUSFS - simonpunk gki-android13-5.15 branch (compatible with KSU-Next)
   _clone_susfs
-
-  SUSFS_PATCH="susfs4ksu/kernel_patches/50_add_susfs_in_gki-android13-5.15.patch"
-  [ -f "$SUSFS_PATCH" ] && patch -p1 --forward --batch --fuzz=3 < "$SUSFS_PATCH" || true
-  _patch_namespace_gki_hunk1
-  mkdir -p fs include/linux
-  cp -f susfs4ksu/kernel_patches/fs/*            fs/
-  cp -f susfs4ksu/kernel_patches/include/linux/* include/linux/
-  _patch_susfs_def_h
+  _apply_susfs_patches
   if [ "$_SPOOF_ACTIVE" -eq 1 ]; then
     _pin_susfs_lvc
     _pin_ksun_lvc
@@ -488,13 +571,7 @@ elif [ "$KSU_TYPE" = "sksu" ]; then
   cd ..
   # Apply SUSFS to kernel tree; SukiSU builtin branch has native SUSFS support
   _clone_susfs
-  SUSFS_PATCH="susfs4ksu/kernel_patches/50_add_susfs_in_gki-android13-5.15.patch"
-  [ -f "$SUSFS_PATCH" ] && patch -p1 --forward --batch --fuzz=3 < "$SUSFS_PATCH" || true
-  _patch_namespace_gki_hunk1
-  mkdir -p fs include/linux
-  cp -f susfs4ksu/kernel_patches/fs/*            fs/
-  cp -f susfs4ksu/kernel_patches/include/linux/* include/linux/
-  _patch_susfs_def_h
+  _apply_susfs_patches
   if [ "$_SPOOF_ACTIVE" -eq 1 ]; then
     _pin_susfs_lvc
     _pin_sksu_lvc || exit 1

@@ -5,20 +5,23 @@
 | GKI-Ksun | AOSP LTS | KernelSU-Next + SUSFS | BBG |
 | GKI-SukiSU | AOSP LTS | SukiSU-Ultra + SUSFS | — |
 | GKI-NoKSU | AOSP LTS | Vanilla | — |
-| GKI-Legacy-Ksun | AOSP 2023-10 (legacy) | KernelSU-Next + SUSFS | BBG |
-| GKI-Legacy-SukiSU | AOSP 2023-10 (legacy) | SukiSU-Ultra + SUSFS | — |
-| GKI-Legacy-NoKSU | AOSP 2023-10 (legacy) | Vanilla | — |
 
-**Supported Android versions:** GKI-Legacy targets Android 13/14 baseline only — applies its own patch set in `patches/gki-legacy/` (one file per common patch, verified to apply on 5.15.123) + KSU/SuSFS. Main **GKI** targets Android 15+ ROMs.
+**Source:** the `lineage-23.2` branch of
+[ximi685-ad-development/kernel_xiaomi_sm6225](https://github.com/ximi685-ad-development/kernel_xiaomi_sm6225)
+— `android13-5.15-lts` (Linux 5.15.227) with the sapphire device work from
+Angelpro09xd, Liekoo (Lineage 23.2), Cyber Knight (KProfiles), saroj-nokia, and s-k-y.e,
+plus Seiran's own feature commits on top.
+
+**Supported Android versions:** the GKI variants target Android 15+ ROMs.
 
 ---
 
 ## Build Details
 
-| | GKI | GKI-Legacy |
-|--|-----|------------|
-| Source | `android.googlesource.com/kernel/common` | `android.googlesource.com/kernel/common` |
-| Branch | `android13-5.15-lts` | `deprecated/android13-5.15-2023-10` |
-| Config fragment | — | — |
-| Toolchain | Neutron Clang 24 | Neutron Clang |
-| LTO | Thin | Thin |
+| | GKI |
+|--|-----|
+| Source | `ximi685-ad-development/kernel_xiaomi_sm6225` |
+| Branch | `lineage-23.2` (tracks `android13-5.15-lts`, 5.15.227) |
+| Config fragment | — |
+| Toolchain | Neutron Clang 24 |
+| LTO | Thin |

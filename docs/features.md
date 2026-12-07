@@ -2,36 +2,44 @@
 
 ## Core Features
 
+**Base**
+- `android13-5.15-lts` (Linux 5.15.227) AOSP LTS base, tracking the `lineage-23.2` branch of [ximi685-ad-development/kernel_xiaomi_sm6225](https://github.com/ximi685-ad-development/kernel_xiaomi_sm6225)
+- Recent LTS security work included in the base: xfrm_state refcount/UAF fix in skb_ext COW, TCP CA module refcount underflow fix, spurious-RST SYN_RECV race fix, USB gadget composite `w_index` OOB and f_ncm use-after-free fixes, `msync()` length overflow fix
+
 **Scheduler**
 - [BORE 7.0.0](https://github.com/firelzrd/bore-scheduler) — burst-oriented response enhancer with sleep credit, slice protection, and live-penalty inheritance (GKI KABI-safe)
 - CASS — Capacity Aware Superset Scheduler
 - prefer_silver — silver-cluster affinity layer on top of CASS
-- [NAP](https://github.com/firelzrd/nap) — cpuidle governor (fixedpoint steambot12)
+- EEVDF single-task pick fastpath and capacity-inversion detection fixes
 - Battery-oriented tuning: WALT early-migration thresholds, `sched_nr_migrate`, `watermark_scale_factor`, `vm_swappiness`, yield ratelimit, LIFO wait accept
-- The Cambyses CFS load balancer is included in the GKI-Legacy 5.15.123 patch set.
 
 **Memory**
 - MGLRU forced on (`CONFIG_LRU_GEN_ENABLED=y`)
 - [le9uo](https://github.com/firelzrd/le9uo) workingset protection
 - ZRAM multi-comp + zram-ir tiered recompression with huge/idle-page recompression — requires [Seiran Core](#seiran-core-module)
-- zstd upgraded to v1.5.7, including the GKI-Legacy 5.15.123 variant.
-- GKI-Legacy 5.15.123 includes the zstdn sysfs knob and ZRAM writeback support.
+- zstd upgraded to v1.5.7, with the `zstdn` sysfs knob
+- ZRAM deadlock and kcompressd race fixes, 4 GiB ZRAM
 
 **I/O**
 - ADIOS (Adaptive Deadline I/O Scheduler) multi-queue scheduler
 
-**CPU governor**
-- [Reflex](https://github.com/firelzrd/reflex) cpufreq governor (backported)
-- GKI-Legacy schedutil bypasses its rate limit for DL, RT, iowait, and latency-sensitive or boosted tasks.
+**CPU governor / idle**
+- [Vorpal](https://github.com/Steambot12/Templar-Kernel-GKI-5.10) v2.4 cpufreq governor with the Seiran Thermal Guard (per-stage thermal capping with hysteresis, `thermal_guard`/`thermal_cap_pct` sysfs)
+- [AEGIS](https://github.com/Steambot12/Templar-Kernel-GKI-5.10) v0.3 utilization-aware cpuidle governor
+- Reflex schedutil latency hooks for DL/RT/iowait and boosted tasks
 
 **Network**
 - BBRv3 + Westwood TCP congestion control · FQ default qdisc (CAKE / PIE also available)
-- GKI-Legacy 5.15.123 includes the BBRv3 TCP congestion-control backport with the legacy PLB and sysctl adaptation.
 - TCP write buffer increased to 16MB
+- hrtimer slack coalescing capped so frame/burst pacing keeps exact deadlines
+
+**Binder / IPC**
+- Binder page installation outside of locks with preallocated buffers, and the shared boundary-page installation race fix
 
 **Security / stability**
 - CVE-2026-43499 rtmutex ghostlock UAF fix
 - CVE-2026-64560 posix CPU timers UAF fix
+- Boeffla wakelock blocker with serialized sysfs updates and BT transport locks left unblocked
 
 **Other**
 - Thin LTO
@@ -39,14 +47,10 @@
 - kbuild modpost/kallsyms speedup
 - ntsync (Wine/Proton sync primitives)
 - arm64 memcmp optimization for Snapdragon 685
-- timer slack reduced to 50ns
 - DRM/mi_disp, NFC, WLAN HDD, CMN MLME logspam filtering
-- GKI-Legacy filters `android.hardware.nfc@1.2` logspam through the existing printk filter.
-- GKI-Legacy uses a Binder empty-tree lookup fast path and a single-lock poll work check.
 - Droidspaces support (see below)
 
 ---
-
 
 ## Seiran Core Module
 
@@ -75,7 +79,7 @@ This kernel ships with full [Droidspaces](https://github.com/ravindu644/Droidspa
 
 Enabled configs: `SYSVIPC` · `IPC_NS` · `PID_NS` · `POSIX_MQUEUE` · `DEVTMPFS` · Netfilter extras
 
-kABI fix applied for GKI < 6.12 to prevent vendor module crashes on boot.
+kABI fix applied to prevent vendor module crashes on boot.
 
 > [!CAUTION]
 > Droidspaces isn't compatible with SuSFS. Disable SuSFS before using Droidspaces.
@@ -87,30 +91,3 @@ Confirmed working on sapphire — see [community-supported devices](https://gith
 ## Upstream Update Tracking
 
 The source update check tracks the HEAD commit of the branches the build actually uses: `dev-susfs` for KernelSU-Next, `builtin` for SukiSU Nova, and `gki-android13-5.15` for SUSFS. SukiSU Nova now lives on the Forgejo instance as `shirkneko/SukiSU`; the old GitHub repository redirects to `SukiSU-Nova/SukiSU-Nova`. The SukiSU repository, branch, and exact ref can be overridden per build, while tag names remain informational.
-
----
-
-## Patch Inventory
-
-Local patch failures now fail the build (opt out with `APPLY_PATCHES_STRICT=0`).
-
-### Stable (`patches/common/`)
-
-Stable patches for the GKI (AIO) variant. See [`patches/common/`](../patches/common/) for the full list.
-
-### GKI-Legacy (`patches/gki-legacy/`)
-
-Legacy uses its own 91-patch set in `patches/gki-legacy/`: one file per applicable `patches/common/` patch, applied INSTEAD of `patches/common/` when `SOURCE_TYPE=gki-legacy`. The build applies only this set in sorted order. Ten set files are regenerated for 5.15.123; `scripts/check-legacy-patches.sh` prints the `[REBUILT]` list. The three `legacy-*` files are legacy-only compatibility shims and have no common counterpart. `patches/gki-legacy/PENDING.txt` lists the 5 common patches not ported yet and the reason for each.
-
-The GKI-Legacy tree is pinned to Linux 5.15.123. The set includes the ABI-safe CFS bandwidth patch, so `CONFIG_CFS_BANDWIDTH` and `CONFIG_FAIR_GROUP_SCHED` remain enabled on 5.15.123 without changing the frozen `task_group` ABI. The rebuilt CVE-2026-64560 posix-cpu-timers UAF fix uses `synchronize_rcu()` because `guard(rcu)()` is unavailable on 5.15.123. KSU-Next and SukiSU-Ultra integrations verified on the legacy tree: driver linked, SUSFS applies. The release-spoof patch reports 6.12.25 for non-bypassed callers, so the existing `LINUX_VERSION_CODE` pin must be made legacy-aware or skipped for this real 5.15.123 tree.
-
-- Patches in the legacy set apply cleanly on 5.15.123
-- Common patches are pending (not yet ported to 5.15.123; see `patches/gki-legacy/PENDING.txt`)
-
-### Testing (`patches/testing/`)
-
-Patches under evaluation — may be unstable or variant-specific. See [`patches/testing/`](../patches/testing/).
-
----
-
-Maintainer config reference: [config-blacklist.md](./config-blacklist.md)

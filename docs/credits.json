@@ -28,13 +28,13 @@
     {
       "name": "Steambot12",
       "url": "https://github.com/Steambot12",
-      "description": "backport kernel patch reference",
+      "description": "backport kernel patch reference (Vorpal, AEGIS, hrtimer, binder)",
       "github": "Steambot12"
     },
     {
       "name": "firelzrd",
       "url": "https://github.com/firelzrd",
-      "description": "reference for backport kernel",
+      "description": "BORE, le9uo, Reflex reference",
       "github": "firelzrd"
     },
     {
@@ -42,6 +42,18 @@
       "url": "https://github.com/TheWildJames",
       "description": "kernel patches & build pipeline reference *(used with permission)*",
       "github": "TheWildJames"
+    },
+    {
+      "name": "Sultan Alsawaf",
+      "url": "https://github.com/kdrag0n",
+      "description": "kernel patches (PELT half-life, prctl_set_vma, freezer, zygote boost)",
+      "github": "kdrag0n"
+    },
+    {
+      "name": "Rakkashin",
+      "url": "https://github.com/Rakkashin",
+      "description": "RCU grace-period worker backport reference",
+      "github": "Rakkashin"
     },
     {
       "name": "maxsteeel",
@@ -65,7 +77,7 @@
       "name": "SukiSU-Ultra",
       "url": "https://github.com/SukiSU-Ultra/SukiSU-Ultra",
       "description": "SukiSU-Ultra implementation",
-      "github": "Baka-SU"
+      "github": "SukiSU-Ultra"
     },
     {
       "name": "simonpunk",
@@ -98,6 +110,12 @@
       "github": "osm0sis"
     },
     {
+      "name": "Banner art",
+      "url": "https://t.me/home_yu_chat",
+      "description": "artist unknown, found online, not covered by this repository's license; contact for credit or removal",
+      "github": null
+    },
+    {
       "name": "CodeLinaro",
       "url": "https://git.codelinaro.org/",
       "description": "Qualcomm kernel source upstream",
@@ -110,16 +128,28 @@
       "github": null
     },
     {
-      "name": "Iconoir",
-      "url": "https://github.com/iconoir-icons/iconoir",
-      "description": "launcher icon glyph (MIT)",
-      "github": "iconoir-icons"
+      "name": "Flaticon",
+      "url": "https://www.flaticon.com/free-icon/paw_8277564",
+      "description": "launcher icon paw by Mihimihi (Flaticon license, attribution)",
+      "github": null
     },
     {
       "name": "libsu",
       "url": "https://github.com/topjohnwu/libsu",
       "description": "root shell library used by the app (Apache-2.0)",
       "github": "topjohnwu"
+    },
+    {
+      "name": "Haze",
+      "url": "https://github.com/chrisbanes/haze",
+      "description": "blur for the nav pill (Apache-2.0)",
+      "github": "chrisbanes"
+    },
+    {
+      "name": "MaterialKolor",
+      "url": "https://github.com/jordond/MaterialKolor",
+      "description": "key color theme generation (MIT); bundles Google's material-color-utilities (Apache-2.0)",
+      "github": "jordond"
     }
   ],
   "inspiration": {

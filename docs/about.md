@@ -10,13 +10,13 @@ Built and maintained by **superuseryu** as a learning project that somehow ended
 
 Stock kernels are fine. Custom kernels are fun. Automated builds are better.
 
-This started as a way to learn kernel building properly — CI/CD, GKI compliance, KSU/SUSFS integration. It's still a personal project, tested on my own device. If it works for you too, great.
+This started as a way to learn kernel building properly — CI/CD, KSU/SUSFS integration, and upstream tracking. It's still a personal project, tested on my own device. If it works for you too, great.
 
 ---
 
 ## Stack
 
-- Kernel: `android13-5.15-lts` (GKI)
+- Kernel: `lineage-23.2` branch of [ximi685-ad-development/kernel_xiaomi_sm6225](https://github.com/ximi685-ad-development/kernel_xiaomi_sm6225) — `android13-5.15-lts` (Linux 5.15.227) with the sapphire device work from Angelpro09xd, Liekoo (Lineage 23.2), Cyber Knight (KProfiles), saroj-nokia, and s-k-y.e
 - Root: KernelSU-Next / SukiSU-Ultra / NoKSU
 - SUSFS for filesystem spoofing
 - CI/CD: GitHub Actions — fully automated build, package, release, notify

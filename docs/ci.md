@@ -20,12 +20,12 @@ Actions tab → pick a workflow → **Run workflow**
 
 | Workflow | Target |
 |----------|--------|
-| `Build Kernels — AIO` | Android 15+ (all variants) |
+| `Build Kernels - AIO` | Android 15+ (all variants) |
 
 **ZIP packaging mode** (AIO only):
-- `per-variant` — individual ZIP per variant
-- `aio` — single ZIP with all images
-- `both` — individual ZIPs + AIO ZIP
+- `per-variant` - individual ZIP per variant
+- `aio` - single ZIP with all images
+- `both` - individual ZIPs + AIO ZIP
 
 ---
 
@@ -62,7 +62,7 @@ keytool -genkeypair -keystore seiran-app.jks -alias seiran \
   -dname "CN=Seiran"
 ```
 
-Note the password — you'll need it for `SEIRAN_APP_KS_PASS`.
+Note the password - you'll need it for `SEIRAN_APP_KS_PASS`.
 
 Add to repo → **Settings → Secrets → Actions**:
 

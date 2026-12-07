@@ -7,16 +7,16 @@
 - Recent LTS security work included in the base: xfrm_state refcount/UAF fix in skb_ext COW, TCP CA module refcount underflow fix, spurious-RST SYN_RECV race fix, USB gadget composite `w_index` OOB and f_ncm use-after-free fixes, `msync()` length overflow fix
 
 **Scheduler**
-- [BORE 7.0.0](https://github.com/firelzrd/bore-scheduler) — burst-oriented response enhancer with sleep credit, slice protection, and live-penalty inheritance (GKI KABI-safe)
-- CASS — Capacity Aware Superset Scheduler
-- prefer_silver — silver-cluster affinity layer on top of CASS
+- [BORE 7.0.0](https://github.com/firelzrd/bore-scheduler) - burst-oriented response enhancer with sleep credit, slice protection, and live-penalty inheritance (GKI KABI-safe)
+- CASS - Capacity Aware Superset Scheduler
+- prefer_silver - silver-cluster affinity layer on top of CASS
 - EEVDF single-task pick fastpath and capacity-inversion detection fixes
 - Battery-oriented tuning: WALT early-migration thresholds, `sched_nr_migrate`, `watermark_scale_factor`, `vm_swappiness`, yield ratelimit, LIFO wait accept
 
 **Memory**
 - MGLRU forced on (`CONFIG_LRU_GEN_ENABLED=y`)
 - [le9uo](https://github.com/firelzrd/le9uo) workingset protection
-- ZRAM multi-comp + zram-ir tiered recompression with huge/idle-page recompression — requires [Seiran Core](#seiran-core-module)
+- ZRAM multi-comp + zram-ir tiered recompression with huge/idle-page recompression - requires [Seiran Core](#seiran-core-module)
 - zstd upgraded to v1.5.7, with the `zstdn` sysfs knob
 - ZRAM deadlock and kcompressd race fixes, 4 GiB ZRAM
 
@@ -55,7 +55,7 @@
 ## Seiran Core Module
 
 > [!CAUTION]
-> **Required — no exceptions.** Without this module, ZRAM will not work at all — `zram0` won't come up, swap won't run, and RAM management will be worse than stock.
+> **Required - no exceptions.** Without this module, ZRAM will not work at all - `zram0` won't come up, swap won't run, and RAM management will be worse than stock.
 
 The kernel ZIP alone is not enough. `CONFIG_ZRAM=m` means `zram.ko`/`zsmalloc.ko` are loadable modules, not baked into the kernel image. Seiran Core is the KSU/Magisk module that loads them.
 
@@ -65,11 +65,11 @@ The kernel ZIP alone is not enough. `CONFIG_ZRAM=m` means `zram.ko`/`zsmalloc.ko
 - **GitHub Release:** `seiran-core.zip` attached alongside the kernel ZIP.
 - **Telegram:** [t.me/tmplogchat](https://t.me/tmplogchat)
 
-**Install:** requires a module manager (KSU/Magisk). Install from the Modules tab — do not flash from recovery.
+**Install:** requires a module manager (KSU/Magisk). Install from the Modules tab - do not flash from recovery.
 - **NoKSU:** root first via Magisk or KSU-Next/SukiSU-Ultra, then install from there.
 
 > [!NOTE]
-> Universal — works across all variants (GKI × KSU-Next/SukiSU-Ultra/NoKSU).
+> Universal - works across all variants (GKI × KSU-Next/SukiSU-Ultra/NoKSU).
 
 ---
 
@@ -84,7 +84,7 @@ kABI fix applied to prevent vendor module crashes on boot.
 > [!CAUTION]
 > Droidspaces isn't compatible with SuSFS. Disable SuSFS before using Droidspaces.
 
-Confirmed working on sapphire — see [community-supported devices](https://github.com/ravindu644/Droidspaces-OSS/blob/main/Documentation/community-supported-devices.md).
+Confirmed working on sapphire - see [community-supported devices](https://github.com/ravindu644/Droidspaces-OSS/blob/main/Documentation/community-supported-devices.md).
 
 ---
 

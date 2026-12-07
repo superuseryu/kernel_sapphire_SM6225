@@ -1,8 +1,8 @@
 {
   "ksun_tag": "v3.4.2",
-  "ksun_commit": "38b873ca8526328bc0221ac1e8340bb27768d998",
-  "sksu_tag": "builtin",
-  "sksu_commit": "adf6e86d55229ad78a5f7758bdc43d92fd1c3729",
-  "susfs_tag": "v1.5.2+_R28",
-  "susfs_commit": "c1d1da42b74771944207ec45aaceff9c57e84985"
+  "ksun_commit": "56ae6ae415f7ccf7e2ef868a6483c92534e9f951",
+  "sksu_tag": "v3.0.0-r1",
+  "sksu_commit": "ff3502b14d701d4151d8d77caa8360ceca1a1967",
+  "susfs_tag": "v1.5.2-v1.5.4-R14",
+  "susfs_commit": "b6cd638ad7f6580bbd8772ce23c015137f4dc655"
 }

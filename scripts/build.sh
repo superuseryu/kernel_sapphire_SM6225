@@ -130,6 +130,18 @@ rm -rf "$MODULES_OUT"
 mkdir -p "$MODULES_OUT"
 make "${MAKE_FLAGS[@]}" INSTALL_MOD_PATH="$MODULES_OUT" INSTALL_MOD_STRIP=1 modules_install
 
+# seiran-caf: collect the full vendor module set for marble-style packaging
+KERNEL_BRANCH=$(git -C "$KERNEL_SRC" rev-parse --abbrev-ref HEAD 2>/dev/null || echo "")
+if [ "$KERNEL_BRANCH" = "5.15-caf" ]; then
+  echo "[CAF] Collecting ALL modules for vendor_dlkm packaging..."
+  CAF_OUT="${OUT_DIR}/dist/ko-caf"
+  rm -rf "$CAF_OUT"; mkdir -p "$CAF_OUT"
+  find "$MODULES_OUT" -name '*.ko' | while read -r ko; do
+    cp "$ko" "$CAF_OUT/"
+  done
+  echo "[CAF] Collected $(ls "$CAF_OUT" | wc -l) modules"
+fi
+
 echo "[${SOURCE_TYPE^^}] Collecting zram.ko / zsmalloc.ko..."
 KO_OUT="${OUT_DIR}/dist/ko"
 mkdir -p "$KO_OUT"

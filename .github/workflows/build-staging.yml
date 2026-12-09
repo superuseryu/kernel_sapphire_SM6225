@@ -19,6 +19,7 @@ on:
         options:
           - 6.12
           - 5.15
+          - 5.15-caf
       ksu_variants:
         description: "KSU variant(s) to build"
         type: choice
@@ -52,17 +53,27 @@ jobs:
       - name: "Compute variant list"
         id: set
         env:
-          SOURCE_TYPE:  ${{ inputs.source_type }}
-          KSU_VARIANTS: ${{ inputs.ksu_variants }}
+          SOURCE_TYPE:   ${{ inputs.source_type }}
+          KSU_VARIANTS:  ${{ inputs.ksu_variants }}
+          SEIRAN_BRANCH: ${{ inputs.seiran_branch }}
         run: |
           python3 <<'EOF'
           import json, os
           src = os.environ["SOURCE_TYPE"]
           ksu = os.environ["KSU_VARIANTS"]
-          all_variants = [
-              {"name": "OSS-KSU-Next",     "source": "oss", "ksu": "ksun", "artifact": "staging-ksun"},
-              {"name": "OSS-SukiSU-Ultra", "source": "oss", "ksu": "sksu", "artifact": "staging-sksu"},
-          ]
+          branch = os.environ.get("SEIRAN_BRANCH", "6.12")
+          caf = (branch == "5.15-caf")
+          # caf staging: NoKSU only — the marble-style AK3 replaces vendor_dlkm
+          # so seiran_core (zram loader) and the app are not part of the test.
+          if caf:
+              all_variants = [
+                  {"name": "CAF-NoKSU", "source": "oss", "ksu": "none", "artifact": "caf-noksu"},
+              ]
+          else:
+              all_variants = [
+                  {"name": "OSS-KSU-Next",     "source": "oss", "ksu": "ksun", "artifact": "staging-ksun"},
+                  {"name": "OSS-SukiSU-Ultra", "source": "oss", "ksu": "sksu", "artifact": "staging-sksu"},
+              ]
           chosen = [v for v in all_variants if v["source"] == src]
           if ksu != "both":
               chosen = [v for v in chosen if v["ksu"] == ksu]

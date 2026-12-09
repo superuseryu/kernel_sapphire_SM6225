@@ -75,9 +75,9 @@ if [ "$KERNEL_BRANCH" = "5.15-caf" ] && [ -d "${WORK_DIR}/out/dist/ko-caf" ]; th
   echo "[INFO] CAF: $(ls $VDD/*.ko | wc -l) modules packaged with regenerated modules.dep"
   # Carry the ROM's module metadata (load order, blocklist, options) so the
   # stock modprobe flow keeps its exact ordering with our rebuilt modules.
-  ROM_MODULES="/vendor_dlkm/lib/modules"
-  for f in modules.load modules.load.recovery modules.blocklist modules.options system_dlkm.modules.blocklist; do
-    [ -f "$ROM_MODULES/$f" ] && cp "$ROM_MODULES/$f" "$VDD/$f"
+  META="${KERNEL_SRC}/arch/arm64/configs/vendor/modules-meta"
+  for f in modules.load modules.load.recovery modules.blocklist modules.options; do
+    [ -f "$META/$f" ] && cp "$META/$f" "$VDD/$f"
   done
 fi
 KO_DIR="${WORK_DIR}/out/dist/ko"

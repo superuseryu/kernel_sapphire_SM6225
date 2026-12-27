@@ -37,7 +37,12 @@ fun TuneScreen() {
     var msg by remember { mutableStateOf<String?>(null) }
     var busy by remember { mutableStateOf(false) }
     var zp by remember { mutableStateOf<ZramPrimary?>(null) }
-    LaunchedEffect(Unit) { thread { st = Tune.load(); zp = TuneZram.load() } }
+    var tc by remember { mutableStateOf<TcpCc?>(null) }
+    LaunchedEffect(Unit) {
+        thread {
+            st = Tune.load(); zp = TuneZram.load(); tc = TuneTcp.load()
+        }
+    }
 
     fun act(block: () -> Boolean) {
         if (busy) return
@@ -45,12 +50,15 @@ fun TuneScreen() {
         msg = null
         Tune.err = null
         TuneZram.err = null
+        TuneTcp.err = null
         thread {
             try {
                 val ok = block()
-                msg = if (ok) null else (Tune.err ?: TuneZram.err ?: "Could not apply that setting")
+                msg = if (ok) null else (Tune.err ?: TuneZram.err ?: TuneTcp.err
+                    ?: "Could not apply that setting")
                 st = Tune.load()
                 zp = TuneZram.load()
+                tc = TuneTcp.load()
             } catch (t: Throwable) {
                 msg = t.message ?: "Operation failed"
             } finally {
@@ -87,6 +95,15 @@ fun TuneScreen() {
             }
             Group("I/O scheduler", "Applies now (all sd* disks)", s.io, s.ioNow) { g ->
                 act { Tune.setIo(g, s.io) }
+            }
+            tc?.let { t ->
+                Group(
+                    "TCP congestion control",
+                    "Applies now to new connections; current: ${t.now ?: "?"}" +
+                        if (t.saved != null && t.saved != t.now) " (saved: $t.saved)" else "",
+                    t.list,
+                    t.saved ?: t.now,
+                ) { a -> act { TuneTcp.setCc(a, t.list) } }
             }
             Group(
                 "zram recompress algo",

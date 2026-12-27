@@ -106,7 +106,7 @@ object Tune {
     // live ones (defaults match service.sh / post-fs-data.sh). zram changes on reboot.
     fun reset(s: TuneState): Boolean {
         val ok = Shell.cmd(
-            "rm -f $DIR/cpufreq $DIR/cpuidle $DIR/io $DIR/zram_comp $DIR/zram_recomp",
+            "rm -f $DIR/cpufreq $DIR/cpuidle $DIR/io $DIR/zram_comp $DIR/zram_recomp $DIR/tcp_cc",
         ).exec().isSuccess
         if (!ok) return fail("cannot clear the saved picks in $DIR")
         if ("vorpal" in s.cpufreq) {

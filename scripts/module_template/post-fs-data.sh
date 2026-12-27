@@ -38,6 +38,12 @@ _GV=$(_pick cpufreq vorpal /sys/devices/system/cpu/cpufreq/policy0/scaling_avail
 echo "$_GV" > /sys/devices/system/cpu/cpufreq/policy0/scaling_governor 2>/dev/null
 echo "$_GV" > /sys/devices/system/cpu/cpufreq/policy4/scaling_governor 2>/dev/null
 
+# TCP congestion control — live sysctl, no race: applied at every boot from the
+# saved pick (app saves /data/adb/seiran/tcp_cc). No default here: an empty or
+# stale pick must never flip the kernel default (CONFIG_DEFAULT_BBR3).
+_TCP=$(_pick tcp_cc "" /proc/sys/net/ipv4/tcp_available_congestion_control)
+[ -n "$_TCP" ] && echo "$_TCP" > /proc/sys/net/ipv4/tcp_congestion_control 2>/dev/null
+
 # Deep sleep fix — s2idle is correct suspend method for SM6225 (stock ROM default)
 echo s2idle > /sys/power/mem_sleep 2>/dev/null
 

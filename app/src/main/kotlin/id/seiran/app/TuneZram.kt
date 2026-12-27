@@ -2,7 +2,7 @@ package id.seiran.app
 
 import com.topjohnwu.superuser.Shell
 
-data class ZramPrimary(val list: List<String>, val now: String?)
+data class ZramPrimary(val list: List<String>, val now: String?, val saved: String?)
 
 object TuneZram {
     private const val DIR = "/data/adb/seiran"
@@ -22,7 +22,7 @@ object TuneZram {
         val raw = Sys.read("$Z/comp_algorithm", true)
         val list = (raw ?: "").replace("[", " ").replace("]", " ")
             .split(Regex("\\s+")).filter { safe.matches(it) }.distinct()
-        return ZramPrimary(list, Sys.active(raw))
+        return ZramPrimary(list, Sys.active(raw), Sys.read("$DIR/zram_comp", true)?.trim())
     }
 
     private fun kb(key: String): Long? =
@@ -39,10 +39,19 @@ object TuneZram {
     // comp_algorithm only changes on an uninitialised device (-EBUSY otherwise,
     // zram_drv.c __comp_algorithm_store): swapoff, reset, set algo, disksize,
     // mkswap, swapon. swapon always runs last.
+    //
+    // The pick is saved to $DIR/zram_comp because the ROM's init.qti.kernel.rc
+    // rewrites comp_algorithm to lz4 at sys.boot_completed=1; the module's
+    // service.sh re-applies the saved pick after that (same value = no dance).
     fun setPrimary(a: String, list: List<String>): Boolean {
         if (a !in list || !safe.matches(a)) return fail("\"$a\" is not in comp_algorithm")
         val now = Sys.active(Sys.read("$Z/comp_algorithm", true))
-        if (a == now) return true
+        if (a == now) {
+            if (!Shell.cmd("mkdir -p $DIR", "echo $a > $DIR/zram_comp").exec().isSuccess) {
+                return fail("cannot write the pick to $DIR/zram_comp")
+            }
+            return true
+        }
 
         val avail = kb("MemAvailable") ?: return fail("Cannot read MemAvailable")
         val need = swapUsedKb() + MARGIN_KB
@@ -82,6 +91,12 @@ object TuneZram {
         }
         if (!swapOn) {
             return fail("Switched to $a, but swap is off. Check: cat /proc/swaps")
+        }
+        // Live switch verified; persist the pick so boot keeps it. A failed
+        // save must surface: a stale legacy pick would resurrect at boot.
+        if (!Shell.cmd("mkdir -p $DIR", "echo $a > $DIR/zram_comp").exec().isSuccess) {
+            return fail("Switched to $a, but cannot save the pick to $DIR/zram_comp " +
+                "(it would be lost at the next boot)")
         }
 
         return true

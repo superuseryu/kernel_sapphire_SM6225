@@ -87,22 +87,26 @@ fun TuneScreen() {
         if (s == null) {
             Text("Loading...", color = MaterialTheme.colorScheme.onSurfaceVariant)
         } else {
-            Group("cpufreq governor", "Applies now (policy0 + policy4)", s.cpufreq, s.cpufreqNow) { g ->
-                act { Tune.setCpufreq(g, s.cpufreq) }
-            }
-            Group("cpuidle governor", "Applies now", s.cpuidle, s.cpuidleNow) { g ->
-                act { Tune.setCpuidle(g, s.cpuidle) }
-            }
-            Group("I/O scheduler", "Applies now (all sd* disks)", s.io, s.ioNow) { g ->
-                act { Tune.setIo(g, s.io) }
-            }
+            Group(
+                "cpufreq governor",
+                "Now: ${s.cpufreqNow ?: "?"} · kept at boot (module re-applies)",
+                s.cpufreq, s.cpufreqNow,
+            ) { g -> act { Tune.setCpufreq(g, s.cpufreq) } }
+            Group(
+                "cpuidle governor",
+                "Now: ${s.cpuidleNow ?: "?"} · back to kernel default at boot",
+                s.cpuidle, s.cpuidleNow,
+            ) { g -> act { Tune.setCpuidle(g, s.cpuidle) } }
+            Group(
+                "I/O scheduler",
+                "Now: ${s.ioNow ?: "?"} · kept at boot (module re-applies)",
+                s.io, s.ioNow,
+            ) { g -> act { Tune.setIo(g, s.io) } }
             tc?.let { t ->
                 Group(
                     "TCP congestion control",
-                    "Applies now to new connections; current: ${t.now ?: "?"}" +
-                        if (t.saved != null && t.saved != t.now) " (saved: $t.saved)" else "",
-                    t.list,
-                    t.saved ?: t.now,
+                    "Now: ${t.now ?: "?"} · kept at boot (saved pick re-applied)",
+                    t.list, t.saved ?: t.now,
                 ) { a -> act { TuneTcp.setCc(a, t.list) } }
             }
             Group(
@@ -115,9 +119,10 @@ fun TuneScreen() {
             zp?.let { z ->
                 Group(
                     "zram primary algo",
-                    "Applies now: swap is rebuilt, takes a few seconds",
+                    "Now: ${z.now ?: "?"} · rebuilt at boot from the saved pick",
                     z.list,
-                    z.now,
+                    z.saved ?: z.now,
+                    badge = if (z.saved != null && z.saved != z.now) "Starts after reboot" else null,
                 ) { a -> act { TuneZram.setPrimary(a, z.list) } }
             }
             androidx.compose.material3.OutlinedButton(

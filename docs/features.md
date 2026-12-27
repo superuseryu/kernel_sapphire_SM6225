@@ -3,7 +3,7 @@
 ## Core Features
 
 **Base**
-- `android13-5.15-lts` (Linux 5.15.227) AOSP LTS base, tracking the `lineage-23.2` branch of [ximi685-ad-development/kernel_xiaomi_sm6225](https://github.com/ximi685-ad-development/kernel_xiaomi_sm6225)
+- `android16-6.12` (Linux 6.12.123) GKI base, tracking the `6.12` branch of [superuseryu/kernel_xiaomi_sm6225](https://github.com/superuseryu/kernel_xiaomi_sm6225)
 - Recent LTS security work included in the base: xfrm_state refcount/UAF fix in skb_ext COW, TCP CA module refcount underflow fix, spurious-RST SYN_RECV race fix, USB gadget composite `w_index` OOB and f_ncm use-after-free fixes, `msync()` length overflow fix
 
 **Scheduler**
@@ -16,20 +16,20 @@
 **Memory**
 - MGLRU forced on (`CONFIG_LRU_GEN_ENABLED=y`)
 - [le9uo](https://github.com/firelzrd/le9uo) workingset protection
-- ZRAM multi-comp + zram-ir tiered recompression with huge/idle-page recompression - requires [Seiran Core](#seiran-core-module)
-- zstd upgraded to v1.5.7, with the `zstdn` sysfs knob
-- ZRAM deadlock and kcompressd race fixes, 4 GiB ZRAM
+- ZRAM multi-comp tiered recompression (huge/idle-page) with the `zram_recomp_immediate` sysctl, built into the kernel (`CONFIG_ZRAM=y`) - no module needed
+- zstd upgraded to v1.6.0, plus `zstdn` and `zstdn_o` sysfs knobs
+- ZRAM deadlock and kcompressd race fixes, 4 GiB ZRAM, `lz4kdr` compiled as the default compression (`CONFIG_ZRAM_DEF_COMP="lz4kdr"`)
 
 **I/O**
 - ADIOS (Adaptive Deadline I/O Scheduler) multi-queue scheduler
 
 **CPU governor / idle**
-- [Vorpal](https://github.com/Steambot12/Templar-Kernel-GKI-5.10) v2.4 cpufreq governor with the Seiran Thermal Guard (per-stage thermal capping with hysteresis, `thermal_guard`/`thermal_cap_pct` sysfs)
+- [Vorpal](https://github.com/Steambot12/Templar-Kernel-GKI-5.10) v3.0 cpufreq governor with an integrated thermal PI controller (smooth ease-out toward 44 C, per-cluster floors, anti-whip-saw policy->max filter)
 - [AEGIS](https://github.com/Steambot12/Templar-Kernel-GKI-5.10) v0.3 utilization-aware cpuidle governor
 - Reflex schedutil latency hooks for DL/RT/iowait and boosted tasks
 
 **Network**
-- BBRv3 + Westwood TCP congestion control · FQ default qdisc (CAKE / PIE also available)
+- BBRv3 (default) + ROCCET + Westwood TCP congestion control, switchable from the Seiran app Tune tab · FQ default qdisc (CAKE / PIE also available)
 - TCP write buffer increased to 16MB
 - hrtimer slack coalescing capped so frame/burst pacing keeps exact deadlines
 
@@ -54,12 +54,10 @@
 
 ## Seiran Core Module
 
-> [!CAUTION]
-> **Required - no exceptions.** Without this module, ZRAM will not work at all - `zram0` won't come up, swap won't run, and RAM management will be worse than stock.
+> [!NOTE]
+> **Recommended.** ZRAM is built into the kernel (`CONFIG_ZRAM=y`) and works without the module - the module adds the Seiran app, boot-time re-apply of your saved Tune picks, and the thermal cap lift.
 
-The kernel ZIP alone is not enough. `CONFIG_ZRAM=m` means `zram.ko`/`zsmalloc.ko` are loadable modules, not baked into the kernel image. Seiran Core is the KSU/Magisk module that loads them.
-
-**What it does:** loads `zram.ko` + `zsmalloc.ko` with multi-comp + zram-ir tiered recompression, then sets ADIOS as I/O scheduler and Vorpal as cpufreq governor at `post-fs-data`. The kernel command line selects the AEGIS cpuidle governor.
+**What it does:** ships the [Seiran app](#) (Tune UI: cpufreq/cpuidle/I-O scheduler/TCP CC/zram), re-applies your saved picks at boot after the ROM's own init writes (governor, I/O scheduler, zram primary, TCP CC), and lifts the MIUI thermal cold-cap so the big cluster reaches its full frequency.
 
 **Download:**
 - **GitHub Release:** `seiran-core.zip` attached alongside the kernel ZIP.

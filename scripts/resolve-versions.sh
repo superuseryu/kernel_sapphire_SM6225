@@ -6,7 +6,7 @@ set -e
 : "${BUILD_TYPE:-stable}"
 
 VERSION_FILE=$(find ./artifacts -name "kernel_version.txt" | head -1)
-KERNEL_VERSION=$([ -f "$VERSION_FILE" ] && cat "$VERSION_FILE" || echo "5.15.x")
+KERNEL_VERSION=$([ -f "$VERSION_FILE" ] && cat "$VERSION_FILE" || echo "6.12.x-android16")
 
 UNAME_FILE=$(find ./artifacts -name "kernel_uname.txt" | head -1)
 KERNEL_UNAME=$([ -f "$UNAME_FILE" ] && cat "$UNAME_FILE" || echo "$KERNEL_VERSION")

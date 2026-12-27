@@ -2,11 +2,9 @@
 
 Automated kernel builder for **Redmi Note 13 4G/NFC (sapphire/sapphiren)** - Snapdragon 685 / SM6225.
 
-The kernel source is the **`lineage-23.2` branch of `ximi685-ad-development/kernel_xiaomi_sm6225`**: an
-`android13-5.15-lts` (Linux 5.15.227) base carrying the sapphire device work from
-[ximi685-ad-development](https://github.com/ximi685-ad-development) and
-[Liekoo](https://github.com/Liekoo) (Lineage 23.2), plus Seiran's own feature commits.
-Seiran tracks the upstream branch head and builds it as-is.
+The kernel source is the **`6.12` branch of `superuseryu/kernel_xiaomi_sm6225`**: an
+`android16-6.12` (Linux 6.12.123) base carrying the sapphire device work plus
+Seiran's own feature commits. Seiran tracks the branch head and builds it as-is.
 
 > [!WARNING]
 > Personal project. Tested on my own device only. Flash at your own risk.

@@ -6,11 +6,10 @@
 | GKI-SukiSU | AOSP LTS | SukiSU-Ultra + SUSFS | - |
 | GKI-NoKSU | AOSP LTS | Vanilla | - |
 
-**Source:** the `lineage-23.2` branch of
-[ximi685-ad-development/kernel_xiaomi_sm6225](https://github.com/ximi685-ad-development/kernel_xiaomi_sm6225)
-- `android13-5.15-lts` (Linux 5.15.227) with the sapphire device work from
-Angelpro09xd, Liekoo (Lineage 23.2), Cyber Knight (KProfiles), saroj-nokia, and s-k-y.e,
-plus Seiran's own feature commits on top.
+**Source:** the `6.12` branch of
+[superuseryu/kernel_xiaomi_sm6225](https://github.com/superuseryu/kernel_xiaomi_sm6225)
+- `android16-6.12` (Linux 6.12.123) carrying the sapphire device work plus
+Seiran's own feature commits on top.
 
 **Supported Android versions:** the GKI variants target Android 15+ ROMs.
 
@@ -20,8 +19,8 @@ plus Seiran's own feature commits on top.
 
 | | GKI |
 |--|-----|
-| Source | `ximi685-ad-development/kernel_xiaomi_sm6225` |
-| Branch | `lineage-23.2` (tracks `android13-5.15-lts`, 5.15.227) |
+| Source | `superuseryu/kernel_xiaomi_sm6225` |
+| Branch | `6.12` (tracks `android16-6.12`, 6.12.123) |
 | Config fragment | - |
 | Toolchain | Neutron Clang 24 |
 | LTO | Thin |

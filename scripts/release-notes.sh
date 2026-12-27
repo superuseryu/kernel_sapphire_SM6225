@@ -33,7 +33,7 @@ fi
 BODY="${BODY}**KSU-Next Manager:** [${KSUN_TAG:-Dev Build}](${KSUN_MANAGER_URL})"$'\n'
 BODY="${BODY}**SukiSU-Ultra Manager:** [${SKSU_TAG:-CI}](${SKSU_MANAGER_URL})"$'\n'
 BODY="${BODY}**SUSFS module:** [${SUSFS_VERSION}](${SUSFS_MODULE_URL})"$'\n'
-BODY="${BODY}**Kernel base:** \`6.12.25-android16\`"$'\n'
+BODY="${BODY}**Kernel base:** \`${KERNEL_VERSION:-6.12-android16}\`"$'\n'
 
 if [ "${USE_CCACHE:-false}" = "true" ]; then
   BODY="${BODY}**Compiler:** Neutron Clang (Ccache Accelerated)"$'\n\n'
@@ -41,7 +41,6 @@ else
   BODY="${BODY}**Compiler:** Neutron Clang (Clean Build)"$'\n\n'
 fi
 
-BODY="${BODY}**ZRAM Multi-Comp module:** \`seiran-core.zip\` — attached below & sent via [Telegram](https://t.me/tmplogchat)"$'\n\n'
 
 if [ "$WORKFLOW_TYPE" = "compat" ]; then
   BODY="${BODY}**Variants:** GKI-Compat (KSU-Next · SukiSU-Ultra · NoKSU)"$'\n'
@@ -60,11 +59,9 @@ BODY="${BODY}**Issues:** [t.me/home_yu_chat](https://t.me/home_yu_chat) · Criti
 BODY="${BODY}> [!IMPORTANT]"$'\n'
 BODY="${BODY}> **Manager version must match kernel version.** Can't grant root / manager shows errors? Use the manager links above — not stable releases. Mismatch = can't grant root."$'\n\n'
 
-BODY="${BODY}> [!NOTE]"$'\n'
-BODY="${BODY}> **ZRAM module is universal** — one \`seiran-core.zip\` works across all variants (GKI × KSU-Next/SukiSU-Ultra/NoKSU). Install it after flashing the kernel zip."$'\n\n'
 
 BODY="${BODY}**Commit:** [\`${SHORT_SHA}\`](${COMMIT_URL})"$'\n'
-BODY="${BODY}📋 **Per-build details:** [Run #${GITHUB_RUN_NUMBER} summary](${RUN_URL})"$'\n'
+BODY="${BODY}**Per-build details:** [Run #${GITHUB_RUN_NUMBER} summary](${RUN_URL})"$'\n'
 BODY="${BODY}> Full build logs in \`build-audit-logs-*.zip\` below."
 
 {

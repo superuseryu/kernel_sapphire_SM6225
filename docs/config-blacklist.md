@@ -26,5 +26,5 @@
 | Config | Note |
 |---|---|
 | `CONFIG_UBSAN` | Bisect confirmed |
-| `CONFIG_RCU_TRACE` | Doesn't exist in 5.15, no-op |
+| `CONFIG_RCU_TRACE` | Doesn't exist in the 6.12 GKI base, no-op |
 | `CONFIG_DEBUG_MISC` | Pure Kconfig wrapper, zero runtime impact |

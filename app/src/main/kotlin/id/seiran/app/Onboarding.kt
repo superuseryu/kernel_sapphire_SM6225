@@ -448,7 +448,6 @@ fun Onboarding(
                 onClick = {
                     haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
                     if (last) {
-                        Tune.bootFix()
                         onFinish()
                     } else step += 1
                 },

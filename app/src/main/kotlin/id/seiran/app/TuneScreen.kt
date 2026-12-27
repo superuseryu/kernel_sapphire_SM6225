@@ -43,11 +43,12 @@ fun TuneScreen() {
         if (busy) return
         busy = true
         msg = null
+        Tune.err = null
         TuneZram.err = null
         thread {
             try {
                 val ok = block()
-                msg = if (ok) null else (TuneZram.err ?: "Could not apply that setting")
+                msg = if (ok) null else (Tune.err ?: TuneZram.err ?: "Could not apply that setting")
                 st = Tune.load()
                 zp = TuneZram.load()
             } catch (t: Throwable) {
@@ -89,10 +90,10 @@ fun TuneScreen() {
             }
             Group(
                 "zram recompress algo",
-                "Applies after reboot (active: ${s.recompNow ?: "-"})",
+                "Saved for the next boot (active now: ${s.recompNow ?: "none"})",
                 s.recomp,
                 s.recompSaved ?: s.recompNow,
-                badge = if (s.recompSaved != null && s.recompSaved != s.recompNow) "Pending reboot" else null,
+                badge = if (s.recompSaved != null && s.recompSaved != s.recompNow) "Starts after reboot" else null,
             ) { a -> act { Tune.setRecomp(a, s.recomp) } }
             zp?.let { z ->
                 Group(

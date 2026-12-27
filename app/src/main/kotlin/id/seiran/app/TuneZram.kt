@@ -36,17 +36,28 @@ object TuneZram {
             ?.firstOrNull { it.contains("zram0") }
             ?.split(Regex("\\s+"))?.getOrNull(3)?.toLongOrNull() ?: 0L
 
-    // comp_algorithm only changes on an uninitialised device (-EBUSY otherwise):
-    // swapoff, reset, set algo, disksize, mkswap, swapon. swapon always runs last.
+    // comp_algorithm only changes on an uninitialised device (-EBUSY otherwise,
+    // zram_drv.c __comp_algorithm_store): swapoff, reset, set algo, disksize,
+    // mkswap, swapon. swapon always runs last.
     fun setPrimary(a: String, list: List<String>): Boolean {
-        if (a !in list || !safe.matches(a)) return false
+        if (a !in list || !safe.matches(a)) return fail("\"$a\" is not in comp_algorithm")
         val now = Sys.active(Sys.read("$Z/comp_algorithm", true))
         if (a == now) return true
 
         val avail = kb("MemAvailable") ?: return fail("Cannot read MemAvailable")
         val need = swapUsedKb() + MARGIN_KB
         if (avail < need) {
-            return fail("Not enough free RAM: need ${need / 1024} MB, have ${avail / 1024} MB")
+            // One retry: a transient spike (camera, cache flush) can fail the
+            // check even though the rebuild would fit a second later.
+            Thread.sleep(1500)
+            val avail2 = kb("MemAvailable") ?: avail
+            if (avail2 < need) {
+                return fail(
+                    "Not enough free RAM to rebuild swap safely: need ${need / 1024} MB, " +
+                        "have ${avail2 / 1024} MB. Close background apps, or pick the " +
+                        "recompress algo instead (applies on reboot, needs no RAM).",
+                )
+            }
         }
 
         val curSize = Sys.read("$Z/disksize", true)?.takeIf { safe.matches(it) } ?: "2G"
@@ -73,7 +84,6 @@ object TuneZram {
             return fail("Switched to $a, but swap is off. Check: cat /proc/swaps")
         }
 
-        Shell.cmd("mkdir -p $DIR", "echo $a > $DIR/zram_comp").exec()
         return true
     }
 }

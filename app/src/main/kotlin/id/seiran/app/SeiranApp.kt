@@ -89,7 +89,9 @@ fun SeiranApp() {
         }
     }
 
-    LaunchedEffect(Unit) { runCheck(); Tune.bootFix() }
+    // Boot state is the module's job (post-fs-data/service.sh re-apply picks);
+    // the app never writes to /data/adb/seiran — Tune.bootFix was removed.
+    LaunchedEffect(Unit) { runCheck() }
 
     DisposableEffect(activity) {
         val obs = object : LifecycleEventObserver {

@@ -1,3 +1,5 @@
+![Seiran Kernel](assets/banner.webp)
+
 # Seiran Kernel
 
 ### Automated GKI kernel builds for the Xiaomi Redmi Note 13 4G / NFC

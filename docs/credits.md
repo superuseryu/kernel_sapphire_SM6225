@@ -12,6 +12,8 @@
 
 ## Thanks & Credits
 
+- **[Angelpro09xd](https://github.com/Angelpro09xd)** — open-sourced the sapphire device kernel source via reverse engineering (FirstKernel-4-Sapphire)
+- **[Liekoo](https://github.com/Liekoo)** — base kernel
 - **[topnotchfreaks](https://github.com/topnotchfreaks)** — workflow reference & early learning
 - **[chkndrp](https://github.com/chkndrp)** — kernel patch reference
 - **[Pzqqt](https://github.com/Pzqqt)** — backport kernel patch reference
@@ -26,7 +28,7 @@
 - **[SukiSU-Ultra](https://github.com/SukiSU-Ultra/SukiSU-Ultra)** — SukiSU-Ultra implementation
 - **[simonpunk](https://gitlab.com/simonpunk/susfs4ksu)** — SUSFS4KSU patches
 - **[sidex15](https://github.com/sidex15/susfs4ksu-module)** — SUSFS systemless module
-- **[ravindu644](https://github.com/ravindu644/droidspaces)** — Droidspaces
+- **[ravindu644](https://github.com/ravindu644/Droidspaces-OSS)** — Droidspaces
 - **[vc-teahouse](https://github.com/vc-teahouse/Baseband-guard)** — Baseband Guard
 - **[osm0sis](https://github.com/osm0sis/AnyKernel3)** — AnyKernel3
 - **[Banner art](https://t.me/home_yu_chat)** — artist unknown, found online, not covered by this repository's license; contact for credit or removal

@@ -8,6 +8,18 @@
   },
   "credits": [
     {
+      "name": "Angelpro09xd",
+      "url": "https://github.com/Angelpro09xd",
+      "description": "open-sourced the sapphire device kernel source via reverse engineering (FirstKernel-4-Sapphire)",
+      "github": "Angelpro09xd"
+    },
+    {
+      "name": "Liekoo",
+      "url": "https://github.com/Liekoo",
+      "description": "base kernel",
+      "github": "Liekoo"
+    },
+    {
       "name": "topnotchfreaks",
       "url": "https://github.com/topnotchfreaks",
       "description": "workflow reference & early learning",
@@ -93,7 +105,7 @@
     },
     {
       "name": "ravindu644",
-      "url": "https://github.com/ravindu644/droidspaces",
+      "url": "https://github.com/ravindu644/Droidspaces-OSS",
       "description": "Droidspaces",
       "github": "ravindu644"
     },
